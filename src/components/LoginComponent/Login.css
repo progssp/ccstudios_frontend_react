@@ -1,0 +1,49 @@
+.form_container{
+    @apply p-5 w-full mx-5 sm:mx-[20%] md:w-auto my-auto rounded-lg shadow-lg;
+    background-color: var(--login_form_container_bgcolor);
+}
+.form_container .modal_title {
+    display:block;
+    margin-bottom: 10px;
+    font-size: 20px;
+    font-weight: bold;
+    color: var(--input_text_color);
+}
+.form_container form_group{
+    display: block;
+}
+.form_container form_group > div{
+    margin-top: 20px;
+}
+.form_container label {
+    @apply block mb-2 text-sm font-medium;
+    color: var(--input_text_color);
+}
+.form_container input {
+    font-size: 14px;
+    width: 100%;
+    padding:10px;
+    border-radius: 10px;
+    background-color: var(--login_input_bgcolor);
+    color: var(--input_text_color);
+}
+.form_container .submit_btn {
+    margin-top: 20px;
+    width:auto;
+    padding:10px;
+    border-radius: 10px;
+    font-size: 18px;
+    font-weight: bold;
+    background-color: var(--btn_bgcolor);
+    color: var(--btn_text_color);
+}
+.form_container .btn {
+    margin-top: 20px;
+    width:auto;
+    padding:10px;
+    border-radius: 10px;
+    font-size: 18px;
+    font-weight: bold;
+    background-color: var(--normal_btn_bgcolor);
+    color: var(--normal_btn_text_color);
+}

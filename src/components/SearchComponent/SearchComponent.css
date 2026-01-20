@@ -1,0 +1,10 @@
+.card_container{
+    @apply cursor-pointer rounded overflow-hidden shadow-lg transition-all hover:scale-105;
+    background-color: var(--vid_card_bgcolor);
+  }
+  .card_container .vid_title {
+    font-weight: bold;
+    font-size: 20px;
+    margin-bottom: 10px;
+    color: var(--vid_title_text_color);
+  }

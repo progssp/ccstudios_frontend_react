@@ -1,0 +1,17 @@
+.side_video_card_container{
+    @apply cursor-pointer rounded overflow-hidden shadow-lg;
+    background-color: var(--vid_card_bgcolor);
+  }
+  .side_video_card_container .vid_title {
+    font-weight: bold;
+    font-size: 20px;
+    margin-bottom: 10px;
+    color: var(--vid_title_text_color);
+  }
+  .other_vid_h{
+    background-color: var(--background_color);
+    color: white;
+    padding: 5px;
+    font-size: 18px;
+    margin-bottom: 10px;
+  }

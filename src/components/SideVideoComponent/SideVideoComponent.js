@@ -1,25 +1,32 @@
-import React from "react";
-import {Link} from "react-router-dom";
-import { url_get_video_list } from "../../URLS";
+import React, { useEffect, useState } from "react";
+import {Link,useNavigate, useParams} from "react-router-dom";
+import { url_get_video_list,load_video_details_route } from "../../URLS";
+import { updateProgressBar } from "../../extra";
+import "./SideVideoComponent.css";
 
-export default class SideVideoComponent extends React.Component {
-    constructor(props){
-        super(props);
-        this.state = {
-            videos: []
-        };
+export default function SideVideoComponent() {
+    let navigate = useNavigate();
+    let {id} = useParams();
+    const[video_list, set_video_list] = useState([]);
+    
 
-        this.load_videos = this.load_videos.bind(this);
+    useEffect(()=>{
+        // console.log("ran");
+        fetch(url_get_video_list,{
+            method: 'POST',
+          })
+          .then(res => res.json())
+          .then(data => {  
+            // console.log(data);    
+            set_video_list(data.content);
+          })
+          .catch(err =>{
+            // console.log(err);
+          });
+    },[]);
 
-        
-    }
 
-    componentDidMount(){
-        this.load_videos();
-    }
-
-
-    load_videos = async ()=>{
+    async function load_videos(){
 		//load more videos
 		try{
 			var res = await fetch(url_get_video_list,{
@@ -27,47 +34,69 @@ export default class SideVideoComponent extends React.Component {
 				headers: {
 				'Content-Type': 'application/x-www-form-urlencoded'
 				},
-				body: `&call_func=load_videos&vid_to_leave=${this.props.vid_to_leave}`
+				body: `vid_to_leave=${this.props.vid_to_leave}`
 			});
 			var data = await res.json();
-            this.setState({videos: this.state.videos.concat(data)});
+            set_video_list(data.content);
 		}		
 		catch(err){
 			// console.log(err);
 		}
 	}
 
-    
+    async function load_video_details(id){
+        let progress = 0;
+        let interval = setInterval(updateProgressBar("inline-block",(progress+10)),500);
 
-    render(){
-        if(this.state.videos.length > 0){
-            return(
-                <div className="grid grid-col-1 gap-0">
-                    <h3 className="bg-gray-400 p-3">Related videos</h3>
-                    {this.state.videos.map(obj => {
-                        return(
-                            <div key={obj.video_name_identifier} className='mt-3 bg-blue-50 w-[100%]'>
-                                <a href={`/play/${obj.video_name_identifier}`}>
-                                    <div className="w-auto h-auto">
-                                        <img className="w-[100%]" src="/poster.png" alt="Sunset in the mountains" />
-                                        
-                                        <div className="font-bol">
-                                            <p className='font-bold text-left text-2xl'>{obj.video_name}</p>
-                                        </div>                      
-                                                            
-                                    </div>
-                                </a>                                
-                            </div>
-                        )
-                    })}
-                    
-                </div>
-            );
+        let response = await fetch(`${load_video_details_route}`,{
+            method:'POST',
+            headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+            body: "video_name_identifier="+id
+        });
+        let result = await response.json();
+        if((result.status) && (result.data !== null)){ 
+            // console.log('its time to nav');     
+            navigate(`/app/play/${id}`,{state:{result}});
+            clearInterval(interval);
+            updateProgressBar("hidden",0);
         }
         else{
-            return(
-                <div><h3>no data</h3></div>
-            );
+            clearInterval(interval);
+            updateProgressBar("hidden",0);
         }
     }
+    
+    function get_video_details(index){
+    // console.log(index);
+    // console.log(video_list[index].video_name_identifier);
+    load_video_details(video_list[index].video_name_identifier);
+    }
+
+    
+
+    
+        
+    return(
+        <div className="w-full hidden mx-1 md:inline-block md:col-span-3 bg-transparent">
+            <h3 className="other_vid_h">Other videos</h3>
+            {video_list.map((obj,i) => {
+                return(
+                    <div className='side_video_card_container' key={obj.id} onClick={()=>get_video_details(i)}>
+                        <div className="rounded overflow-hidden shadow-lg">
+                            <img className="w-full" src={(obj.thumbnail == null)?"/poster.png":obj.thumbnail} alt={obj.video_name} />
+                            <div className="px-6 py-4">
+                                <div className="vid_title">{obj.video_name}</div>
+                                <p className="text-gray-700 text-base">
+                                    
+                                </p>
+                            </div>
+                        </div>              
+                    </div>
+                )
+            })}
+            
+        </div>
+    );
+        
+    
 }

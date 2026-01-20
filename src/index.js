@@ -1,16 +1,30 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
-import {BrowserRouter,Routes,Route} from "react-router-dom";
+import {BrowserRouter,Routes,Route,Navigate} from "react-router-dom";
 import './index.css';
 import HomePageComponent from './components/HomePageComponent/HomePageComponent';
+import StartPageComponent from './components/StartComponent/StartPageComponent';
 import PlayerComponent from './components/PlayerComponent/PlayerComponent';
+import SearchComponent from './components/SearchComponent/SearchComponent';
+import Login from './components/LoginComponent/Login';
+import PodcastsComponent from './components/PodcastsComponent/PodcastsComponent';
+import VerticalsComponent from './components/VerticalsComponent/VerticalsComponent';
+
+import InvalidRouteComponent from './components/InvalidRouteComponent/InvalidRouteComponent';
 
 const root = ReactDOM.createRoot(document.getElementById('root'));
 root.render(
   <BrowserRouter>
     <Routes>
-      <Route path="/" element={<HomePageComponent />} />
-      <Route path="/play/:id" element={<PlayerComponent />}/>
+      <Route path="/app" element={<HomePageComponent />} />
+      <Route path="/app/podcasts" element={<PodcastsComponent />} />
+      <Route path="/app/verticals" element={<VerticalsComponent />} />
+      <Route path="/app/play/:id" element={<PlayerComponent />}/>
+      <Route path="/app/search" element={<SearchComponent />}/>
+      <Route path="/app/sign-in" element={<Login />}/>
+      <Route path="/app/sign-up" element={<Login />}/>
+
+      <Route path="*"  element={<InvalidRouteComponent />} />
       
       
     </Routes>

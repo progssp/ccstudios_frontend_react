@@ -1,66 +1,100 @@
-.slider {
-  -webkit-appearance: none;
-  appearance: none;
-  width: 100%; /* Full-width */
-  height: 15px; /* Specified height */
-  background:transparent;
-  
-  -webkit-transition: .2s; /* 0.2 seconds transition on hover */
-  transition: opacity .2s;
-}
-.slider:focus {
-    outline: none;
-}
-.slider::-webkit-slider-runnable-track {
-  width: 100%;
-  height: 11px;
-  cursor: pointer;
-  animate: 0.2s;
-  background: rgba(183, 20, 20, 0);
-  border-radius: 1px;
-  border: 0px solid #010101;
-}
-.slider::-webkit-slider-thumb {
-  box-shadow: 1px 1px 1px #000031;
-  border: 1px solid #00001E;
-  height: 20px;
-  width: 20px;
-  border-radius: 15px;
-  background: #ffffff;
-  cursor: pointer;
-  -webkit-appearance: none;
-  margin-top: -5px;
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+
+
+/* new styles(April 10, 2024) */
+.main_container {
+  @apply w-full relative;
+  z-index: 10;
 }
 
-.default_track_progress {
+.overlay_controls_bottom {
+  display: inline;
+  position: absolute;
   width:100%;
-  max-width: 100%;
-  height:10px;
-  background-color:rgb(139, 139, 139);
+  height: auto;
+  background-color: rgba(0, 0, 0, 0.734);
+  bottom:0;
+  padding:0;
+  z-index: 40;
+  transition: 0.5s;
+}
+.overlay_controls_top {
+  transition: 0.5s;
+  display: inline;
   position: absolute;
-  top:0.35rem;
-  left:0;
-  transition: 0.4s;
+  width:100%;
+  height: auto;
+  background-color: rgba(0, 0, 0, 0.734);
+  top:0;
+  padding:10px;
+  z-index: 40;
 }
 
-.buffer_track_progress {
-  width:0;
-  max-width: 100%;
-  height:10px;
-  background-color:rgb(190, 190, 190);
-  position: absolute;
-  top:0.35rem;
-  left: 0;
-  transition: 0.2s;
+.seekbar_controls{
+  cursor: pointer;
+  margin-top:0;
+  position:relative;
+  width:auto;
+  height:8px;
+  transition: 0.3s;
+}
+.vid_controls{
+  display: inline-block;
+  position: relative;
+  margin:10px 0 0 10px;
+  vertical-align: middle;
 }
 
-.played_track_progress {
-  width:0;
-  max-width: 100%;
-  height:10px;
-  background-color:rgb(2,135,209);
+.total {
   position: absolute;
-  top:0.35rem;
-  left: 0;
-  transition: 0.2s;
+  width:100%;
+  background-color: rgb(255, 255, 255);
+  height:100%;
+}
+
+.stream_slider {
+  position: absolute;
+  width:0;
+  background-color: rgb(154, 154, 154);
+  height:100%;
+}
+
+.current_slider {
+  position: absolute;
+  border-radius: 0;
+  width:0;
+  background-color: rgb(1, 162, 255);
+  height:100%;
+}
+
+.head_btn {
+  display: none;
+  position:absolute;
+  right: -14px;
+  border-radius:50%;
+  border: none;
+  width:18px;
+  height: 19px;
+  background-color: rgb(255, 255, 255);
+  margin:-2px 0 0 5px;
+}
+.timestamp_label {
+  @apply inline text-white text-sm bg-[rgb(60,60,60)] p-1 m-[-35px] absolute left-[40px];
+}
+.btn{
+  color: white;
+  margin: 0 5px;
+  font-size: 25px;
+}
+.video_title {
+  color: var(--input_text_color);
+  font-size: 25px;
+  font-weight: bold;
+}
+.video_desc {
+  color: var(--input_text_color);
+  font-size: 16px;
 }

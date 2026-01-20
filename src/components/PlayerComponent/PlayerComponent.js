@@ -1,504 +1,459 @@
-import React, {useEffect} from 'react';
-import { useParams } from 'react-router-dom';
+import React, {useEffect,useState} from 'react';
+import { useLocation, useParams } from 'react-router-dom';
+import { Helmet } from 'react-helmet';
 import NavbarComponent from '../NavbarComponent/NavbarComponent';
-import { url_get_video_list } from '../../URLS';
+import { load_video_details_route } from '../../URLS';
 import './player.css';
 import SideVideoComponent from '../SideVideoComponent/SideVideoComponent';
-import { MdPlayCircle,MdPauseCircle,MdReplayCircleFilled,MdVolumeOff,MdVolumeUp } from 'react-icons/md';
-
+import { FaPlay,FaExpand,FaCompress, FaPause } from 'react-icons/fa';
+import Hls from 'hls.js';
+import { updateProgressBar,updateElement, updateElementHTML } from '../../extra';
 
 export default function PlayerComponent() {
 	let {id} = useParams();
-	
-	//all elements init as null
-	var vidElement,loader_overlay = null;	
-	var play_btn,pause_btn,mute_btn,un_mute_btn,replay_btn = null;	
-	var vid_controls = null;	
-	var default_track_progress = null;
-	var buffer_track_progress = null;
-	var played_track_progress = null;
-	var current_time_heading = null;
-	var total_time_heading = null;
-	var progressive_buffer = [];
+	const[video_details,set_video_details] = useState({});
+	const[page_meta_data,set_page_meta_data] = useState({});
+	let {state} = useLocation();
 
-	//vars for playing video
-	var buffered_bytes = 0;
-	var initial_buffer = 524288;
-	var local_buffer = (1048576);//1048576;//2097152;
-	var total_content_length = 0;
-	var vid_title = `${id}.webm`;
-	var req_url = `${url_get_video_list}?call_func=file_real_stream&vid=${id}`;
-	var duration = 0;
-	var delta = 0;
-	var vid_blob = null;
-	var vid_timer = 0;
-	var sourceBuffer = null;
-	var mediaSource = null;
+	let vidElement           = null;
+	let loader_overlay       = null;
+	let seekbar              = null;
+	let stream_slider        = null;
+	let current_slider       = null;
+	let full_screen_btn      = null;
+	let exit_full_screen_btn = null;
+	let current_time_label   = null;
+	let duration_label       = null;
+	let main                 = null
+	let timestamp_label      = null;
+	let head_btn             = null;
+	let play_btn             = null;
+	let pause_btn            = null;
+	let overlay_controls_top = null;
+	let overlay_controls_bottom = null;
+
+	let timeout = null;
 	
-	//hook for componentdidmount
 	useEffect(() => {
-
-		//assign elements reference to vars above
-		vidElement = document.getElementById('video_cont');
-		loader_overlay = document.getElementById('loader_overlay');
-		replay_btn = document.getElementById('rePlayBtn');
-		// seekbar = document.getElementById('dur');
-		play_btn = document.getElementById('playBtn');
-		pause_btn = document.getElementById('pauseBtn');
-		// custom_controls = document.getElementById('custom_controls');
-		vid_controls = document.getElementById('vid_controls');
-		mute_btn = document.getElementById('muteBtn');
-		un_mute_btn = document.getElementById('unMuteBtn');
-		default_track_progress = document.getElementById('default_track_progress');
-		buffer_track_progress = document.getElementById('buffer_track_progress');
-		played_track_progress = document.getElementById('played_track_progress');
-		current_time_heading = document.getElementById('current_time_heading');
-		total_time_heading = document.getElementById('total_time_heading');
-
-
-
-		mediaSource = new MediaSource();
-		vidElement.src = URL.createObjectURL(mediaSource);
-
-		setSourceBuffer();
-
-		
-
-		// trigger for fetching next buffer
-		vidElement.addEventListener('waiting',async () => {
-			if(progressive_buffer.length == 0){
-				if((buffered_bytes) == (total_content_length-1)){
-					log_msg('buffer complete');
-					return;
-				}
-				if((buffered_bytes+local_buffer) > total_content_length){
-					try{
-						var response = await fetch(req_url,{
-							headers: {
-								'Range': 'bytes='+(buffered_bytes+1)+"-"+(total_content_length),
-								'vid_title': vid_title
-								// 'Range': 'bytes=1048577-2097152'
-							}
-						});
-						vid_blob = await response.blob();
-						var vid_buff = await vid_blob.arrayBuffer();
-	
-						progressive_buffer.push(vid_buff);
-	
-						var remaining_bytes = total_content_length - (buffered_bytes+1);
-						
-						(buffered_bytes) = (buffered_bytes) + (remaining_bytes);
-					}
-					catch(ex){
-						log_msg('end buffer append err: '+ex);
-					}
-				}
-				else {
-					// log_msg(`start : ${parseInt(buffered_bytes+1)}`);
-					try{
-						var response = await fetch(req_url,{
-							headers: {
-								'Range': 'bytes='+(buffered_bytes+1)+"-"+(buffered_bytes+local_buffer),
-								'vid_title': vid_title
-								// 'Range': 'bytes=1048577-2097152'
-							}
-						});
-						vid_blob = await response.blob();
-						var vid_buff = await vid_blob.arrayBuffer();
-						
-						progressive_buffer.push(vid_buff);
-	
-						// if(!sourceBuffer.updating){
-						// 	// log_msg('not updating');
-						// 	sourceBuffer.appendBuffer(vid_buff);
-						// }
-						(buffered_bytes) = (buffered_bytes) + (local_buffer);
-					}
-					catch(ex){
-						log_msg('mid buffer append err: '+ex);
-					}
-				}
-				//calculate % of buffered part
-				var percent = parseFloat((buffered_bytes/total_content_length)*100);
-				buffer_track_progress.style.width = percent+"%";
-			}
-			else{
-				try{
-					if(!sourceBuffer.updating){
-						// log_msg('not updating');
-						sourceBuffer.appendBuffer(progressive_buffer[0]);
-						progressive_buffer = [];
-					}
-				}catch(ex){
-					//console.log(req_url+", length!=0 append error: "+ex);
-				}
-				if((buffered_bytes) == (total_content_length-1)){
-					log_msg('buffer complete');
-					return;
-				}
-				if((buffered_bytes+local_buffer) > total_content_length){
-					try{
-						var response = await fetch(req_url,{
-							headers: {
-								'Range': 'bytes='+(buffered_bytes+1)+"-"+(total_content_length),
-								'vid_title': vid_title
-								// 'Range': 'bytes=1048577-2097152'
-							}
-						});
-						vid_blob = await response.blob();
-						var vid_buff = await vid_blob.arrayBuffer();
-	
-						progressive_buffer.push(vid_buff);
-	
-						var remaining_bytes = total_content_length - (buffered_bytes+1);
-						
-						(buffered_bytes) = (buffered_bytes) + (remaining_bytes);
-					}
-					catch(ex){
-						log_msg('end buffer append err: '+ex);
-					}
-				}
-				else {
-					// log_msg(`start : ${parseInt(buffered_bytes+1)}`);
-					try{
-						var response = await fetch(req_url,{
-							headers: {
-								'Range': 'bytes='+(buffered_bytes+1)+"-"+(buffered_bytes+local_buffer),
-								'vid_title': vid_title
-								// 'Range': 'bytes=1048577-2097152'
-							}
-						});
-						vid_blob = await response.blob();
-						var vid_buff = await vid_blob.arrayBuffer();
-						
-						progressive_buffer.push(vid_buff);
-	
-						// if(!sourceBuffer.updating){
-						// 	// log_msg('not updating');
-						// 	sourceBuffer.appendBuffer(vid_buff);
-						// }
-						(buffered_bytes) = (buffered_bytes) + (local_buffer);
-					}
-					catch(ex){
-						log_msg('mid buffer append err: '+ex);
-					}
-				}
-				//calculate % of buffered part
-				var percent = parseFloat((buffered_bytes/total_content_length)*100);
-				buffer_track_progress.style.width = percent+"%";
-			}
-			
-			
-		});
-
-
-		// event handler function for updating current playing time
-		vidElement.addEventListener('timeupdate',() => {
-
-			var currentTime = parseInt(vidElement.currentTime);
-			var duration = parseInt(vidElement.duration);
-
-			if(currentTime == (duration-1)){
-				vidElement.currentTime = vidElement.duration;
-				vidElement.pause();
-				replay_btn.classList.remove('hidden');
-				play_btn.classList.add('hidden');
-				pause_btn.classList.add('hidden');
-
-				//set current playing time
-				var tim = parseInt(vidElement.duration);
-				var min = parseInt(tim/60);
-				var sec = parseInt(tim%60);
-				if(sec.toString().length == 1){
-					sec = `0${sec}`;
-				}
-				f_time = `${min}:${sec}`;
-				current_time_heading.innerHTML = f_time;
-
-				played_track_progress.style.width = "100%";
-			}
-			else{
-				var currentTimeForProgress = parseFloat(vidElement.currentTime);
-				var durationForProgress = parseFloat(vidElement.duration);
-				var progressInPercent = ((currentTimeForProgress/durationForProgress) * (100));			
-				played_track_progress.style.width = progressInPercent+"%";
-
-				//set current playing time
-				var tim = parseInt(vidElement.currentTime);
-				var min = parseInt(tim/60);
-				var sec = parseInt(tim%60);
-				
-				if(sec.toString().length == 1){
-					sec = `0${sec}`;
-				}
-				var f_time = `${min}:${sec}`;
-				current_time_heading.innerHTML = f_time;
-				
-
-				//set total playing time
-				var tim = parseInt(vidElement.duration);
-				var min = parseInt(tim/60);
-				var sec = parseInt(tim%60);
-				if(sec.toString().length == 1){
-					sec = `0${sec}`;
-				}
-				f_time = `${min}:${sec}`;
-				total_time_heading.innerHTML = f_time;
-			}
-			
-			vidElement.controls = false;
-			
-			
-			
-			
-			
-			
-		});
-
-
-		vidElement.addEventListener('play',(e)=>{
-			play_btn.classList.add('hidden');
-			pause_btn.classList.remove('hidden');
-		});
-		vidElement.addEventListener('pause',(e)=>{			
-			play_btn.classList.remove('hidden');
-			pause_btn.classList.add('hidden');
-		});
-
-
-		loadInitialStream();
-		
-	});
-
-	
-
-	// promise for adding source buffer to media source
-	var setSourceBuffer = async () => {
-		sourceBuffer = await new Promise((resolve, reject) => {
-			const getSourceBuffer = () => {
-				try {
-					// var mime = 'video/mp4; codecs="aac,h.264"';
-					// var mime = 'video/mp4; codecs="avc1.4d401f, mp4a.40.2"';
-					// var mime = 'video/mp4; codecs="avc1.4D4001,mp4a.40.2"';
-					var mime = 'video/webm; codecs="vp9,opus"';
-					const sourceBuffer = mediaSource.addSourceBuffer(mime);
-					// sourceBuffer.mode = 'sequence';
-					// log_msg('buffer added');
-					resolve(sourceBuffer);
-				} catch (e) {
-					reject(e);
-				}
-			};
-			if (mediaSource.readyState === 'open') {
-				getSourceBuffer();
-			} 
-			else {
-				mediaSource.addEventListener('sourceopen', getSourceBuffer);
-			}
-		});
-	}
-
-
-
-	//function for loading first buffer of video
-	async function loadInitialStream(){
-		if(vidElement.muted){
-			mute_btn.classList.add('hidden');
-			un_mute_btn.classList.remove('hidden');
+		if((state === undefined)||(state === null)){
+			load_video_details();
 		}
+		else{
+			set_video_details(state.result.data);
+			set_page_meta_data(JSON.parse(state.result.data.video_meta_details));
+			// console.log(JSON.parse(state.result.data.video_meta_details));
+			// document.title = state.result.data.video_name;
+		}
+		window.scrollTo(0,0);
+
+		
+		// eslint-disable-next-line
+		
+		vidElement           = (document.getElementById('video_cont'));
+		loader_overlay       = (document.getElementById('loader_overlay'));
+		seekbar              = (document.getElementById('seekbar'));
+		stream_slider        = (document.getElementById("stream_slider"));
+		current_slider       = (document.getElementById("current_slider"));
+		full_screen_btn      = (document.getElementById("full_screen_btn"));
+		exit_full_screen_btn = (document.getElementById("exit_full_screen_btn"));
+		current_time_label   = (document.getElementById("current_time_label"));
+		duration_label       = (document.getElementById("duration_label"));
+		main                 = (document.getElementById("main"));
+		timestamp_label      = (document.getElementById("timestamp_label"));
+		head_btn             = (document.getElementById("head_btn"));
+		play_btn             = (document.getElementById('play_btn'));
+		pause_btn            = (document.getElementById('pause_btn'));
+		overlay_controls_bottom     = (document.getElementById('overlay_controls_bottom'));
+		overlay_controls_top     = (document.getElementById('overlay_controls_top'));
+
+		vidElement.src = null;
+		play_btn.classList.add("inline-block");
+		play_btn.classList.remove("hidden");
+		pause_btn.classList.remove("inline-block");
+		pause_btn.classList.add("hidden");
+		stream_slider.style.width  = 0;
+		current_slider.style.width  = 0;
+
+		vidElement.addEventListener('loadstart',handle);
+		vidElement.addEventListener('loadeddata',handle);
+		vidElement.addEventListener('canplay',handle);
+		vidElement.addEventListener('canplaythrough',handle);
+		vidElement.addEventListener('durationchange',handle);
+		vidElement.addEventListener('load',handle);
+		vidElement.addEventListener('progress',get_progress);
+		vidElement.addEventListener('seeked',get_progress);
+		vidElement.addEventListener('seeking',handle);
+		vidElement.addEventListener('waiting',handle);
+		vidElement.addEventListener('seeked',handle);
+		vidElement.addEventListener('timeupdate',update_time);
+		vidElement.addEventListener('play',update_player_status);
+		vidElement.addEventListener('pause',update_player_status);
+		main.addEventListener('mousemove',handle);
+		main.addEventListener('mouseout',handle);
+		main.addEventListener('mouseover',handle);
+		main.addEventListener('mouseenter',handle);
+		main.addEventListener('mouseleave',handle);		
+
+		full_screen_btn.addEventListener('click',full_screen);
+		// exit_full_screen_btn.addEventListener('click',exit_full_screen);
+		seekbar.addEventListener('mousemove',seekbar_mouse_move);
+		seekbar.addEventListener('mouseleave',seekbar_mouse_leave);
+		seekbar.addEventListener('click',seekbar_mouse_click);
+		play_btn.addEventListener('click',play_btn_click);
+		pause_btn.addEventListener('click',pause_btn_click);
+
+		// load_video_details();
+
+		if(Hls.isSupported()) {
+			var hls = new Hls();
+			hls.loadSource('/playbackstation/content/'+id+'/output.m3u8');
+			hls.attachMedia(vidElement);
+			hls.on(Hls.Events.MANIFEST_PARSED,function() {
+				// video.play();
+			});
+		}
+		// hls.js is not supported on platforms that do not have Media Source Extensions (MSE) enabled.
+		// When the browser has built-in HLS support (check using `canPlayType`), we can provide an HLS manifest (i.e. .m3u8 URL) directly to the video element throught the `src` property.
+		// This is using the built-in support of the plain video element, without using hls.js.
+		else if (vidElement.canPlayType('application/vnd.apple.mpegurl')) {
+			vidElement.src = '/videos/m3u8/stream/output.m3u8';
+			vidElement.addEventListener('canplay',function() {
+				vidElement.play();
+			});
+		}
+	},[id]);
+
+	async function load_video_details(){
+		let progress = 0;
+		let interval = setInterval(updateProgressBar("inline-block",(progress+10)),500);
 
 		try{
-			loader_overlay.classList.remove('hidden');
-			var response = await fetch(req_url,{
-				headers: {
-					'Range': 'bytes='+buffered_bytes+"-"+initial_buffer,
-					'vid_title': vid_title
-					// 'Range': 'bytes=1048577-2097152'
-				}
+			let response = await fetch(`${load_video_details_route}`,{
+				method:'POST',
+				headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+				body: "video_name_identifier="+id
 			});
-			vid_blob = await response.blob();
-			var vid_buff = await vid_blob.arrayBuffer();
-			total_content_length = response.headers.get('Content-Range');
-			total_content_length = total_content_length.substr((total_content_length.indexOf('/')+1),total_content_length.length);
-		
-			sourceBuffer.appendBuffer(vid_buff);
-			loader_overlay.classList.add('hidden');
-
-			//updating buffered_bytes
-			buffered_bytes = buffered_bytes + initial_buffer;
-
-			//calculate % of buffered part
-			var percent = parseFloat((buffered_bytes/total_content_length)*100);
-			buffer_track_progress.style.width = percent+"%";
+			let result = await response.json();
+			if((result.status) && (result.data !== null)){
+				set_video_details(result.data);
+				// document.title = result.data.video_name;
+			}
 		}
-		catch(ex){
-			log_msg('initial buffer err: '+ex);
-		}	
-
+		catch(e){}
 		
-		
-
-
-		sourceBuffer.addEventListener('updateend', function() {
-			// log_msg('update end');
-			// log_msg(mediaSource.updating);
-			// log_msg(mediaSource.readyState);
-			//if (!sourceBuffer.updating && mediaSource.readyState === 'open') {
-				// mediaSource.endOfStream();
-				// log_msg('update end & end of stram');
-				
-				if(vidElement.paused){
-					// vidElement.playbackRate = 8.0;
-					vidElement.play()
-					.then(data => {							
-						play_btn.classList.add('hidden');
-						pause_btn.classList.remove('hidden');
-						vid_controls.classList.remove('invisible');
-					})
-					.catch(ex => {
-						play_btn.classList.remove('hidden');
-						pause_btn.classList.add('hidden');
-						vid_controls.classList.remove('invisible');
-					});
-				}
-			//}
-		});	
-		
+		clearInterval(interval);
+		updateProgressBar("hidden",0);
 	}
+
+	function full_screen(evt){
+		main.requestFullscreen();
+		if(/Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent)){
+			// true for mobile device
+        	window.screen.orientation.lock("landscape-primary");
+			full_screen_btn.style.display = "none";
+			exit_full_screen_btn.style.display = "inline-block";
+		}
+		else{
+			// false for not mobile device
+			full_screen_btn.style.display = "none";
+			exit_full_screen_btn.style.display = "inline-block";
+		}
+		
+	};
+
+    function exit_full_screen(evt){
+		if(document.fullscreenElement){
+			document.exitFullscreen();
+		}
+		if(/Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent)){
+			// true for mobile device
+			document.getElementById("full_screen_btn").style.display = "inline-block";
+			document.getElementById("exit_full_screen_btn").style.display = "none";
+        	window.screen.orientation.lock("portrait-primary");
+		}
+		else{
+			// false for not mobile device
+			document.getElementById("full_screen_btn").style.display = "inline-block";
+			document.getElementById("exit_full_screen_btn").style.display = "none";
+		}
+	};
+        
+	function handle(e){
+		// console.log('event: ' + e.type);
+		// console.log(e.target.parentElement.id);
+		if((e.type.toString() === "waiting")||(e.type.toString() === "seeking")){
+			updateElement("loader_overlay","block");
+		}
+		else if((e.type.toString() === "loadstart")){
+			updateElement("loader_overlay","block");
+		}
+		else if((e.type.toString() === "loadeddata")){
+			updateElement("loader_overlay","hidden");
+		}
+		else if((e.type === "canplaythrough")){
+			// vidElement.play();
+			updateElement("loader_overlay","hidden");
+			// pause_btn.style.display = "none";
+			// play_btn.style.display = "inline";
+		}
+		else if((e.type.toString() === "durationchange")){
+			let min = Math.floor((e.target.duration) / 60);
+			let sec = Math.floor((e.target.duration) % 60);
+			if(min.toString().length === 1){min = "0"+min;}
+			if(sec.toString().length === 1){sec = "0"+sec;}
+			duration_label.innerHTML = min+":"+sec;
+		}
+		else if((e.type.toString() === "mousemove")){
+			updateElementHTML("overlay_controls_bottom","block");
+			updateElementHTML("overlay_controls_top","block");
+			clearTimeout(timeout);
+			timeout = setTimeout(function(){
+				updateElementHTML("overlay_controls_bottom","none");
+				updateElementHTML("overlay_controls_top","none");
+			}, 8000);
+		}
+		else if((e.type.toString() === "mouseleave")){
+			updateElementHTML("overlay_controls_bottom","none");
+			updateElementHTML("overlay_controls_top","none");
+		}         
+	}
+
+	function get_progress(e){
+		// console.log(e);
+		var buffered = e.target.buffered.end((e.target.buffered.length-1));
+		var duration = e.target.duration;
+		var buffered_percentage = (buffered / duration) * 100;
+		// let seekbar_width = (seekbar.clientWidth);
+		// let cur_buffer_perc_from_client_wid = (buffered_percentage * (seekbar_width/100));
+		// console.log(cur_buffer_perc_from_client_wid);
+		stream_slider.style.width = buffered_percentage+"%";
+		// console.log("buffered: " + buffered);
+		// console.log("duration: " + duration);
+		// console.log("buffered%: " + buffered_percentage);
+		// console.log(buffered);
+	}
+
+	function update_time(evt){
+		let cur_time = evt.target.currentTime;
+		let duration = evt.target.duration;          
+		let seek_perc = ((cur_time/duration) * 100);
+		// let seekbar_width = (seekbar.clientWidth);
+		// let cur_seek_perc_from_client_wid = (seek_perc * (seekbar_width/100));
+		let min = Math.floor(cur_time/60);
+		if(min.toString().length === 1){
+			min = ("0"+min);
+		}
+		let sec = Math.floor(cur_time % 60);
+		if(sec.toString().length === 1){
+			sec = ("0"+sec);
+		}
+		current_time_label.innerHTML= min+":"+sec;
+		duration_label.innerHTML= Math.floor(duration/60)+":"+Math.floor(duration%60);
+		current_slider.style.width = seek_perc+"%";
+		if(seek_perc > 90){
+			head_btn.style.right = "-5px";
+		}
+		else{
+			head_btn.style.right = "-14px";
+		}
+	}
+
+	function update_player_status(evt){
+		if(evt.target.paused){
+			play_btn.classList.remove("hidden");
+			pause_btn.classList.add("hidden");
+		}
+		else{            
+			play_btn.classList.add("hidden");
+			pause_btn.classList.remove("hidden");
+		}
+	}
+
+
+
+	function seekbar_mouse_move(evt){  
+		// console.log(evt);      
+		let m_pos = (evt.clientX);
+		// console.log("posX: " + m_pos);
+		let seekbar_width = (seekbar.clientWidth);
+		if(window.innerWidth >= 768){m_pos = m_pos - 4;}
+		
+		// console.log("clientwid: " + seekbar_width);
+		if(m_pos <= 0){m_pos = 0;}
+		if(m_pos >= seekbar_width){m_pos = seekbar_width;}
+		let seek_perc = ((m_pos/seekbar_width) * 100);
+		let cur_time_from_duration = (seek_perc * (vidElement.duration/100));
+		let min = Math.floor(cur_time_from_duration / 60);
+		let sec = Math.floor(cur_time_from_duration % 60);
+		if(min.toString().length === 1){min = "0"+min;}
+		if(sec.toString().length === 1){sec = "0"+sec;}
+
+		seekbar.style.height = "15px";
+		head_btn.style.display = "block";
+
+		timestamp_label.style.display = "block"; 
+		timestamp_label.innerHTML = min+":"+sec
+		if(seek_perc > 90){
+			timestamp_label.style.left = (seek_perc-3)+"%";
+		}         
+		else if(seek_perc <= 20){
+			timestamp_label.style.left = "40px";
+		}   
+		else{
+			timestamp_label.style.left = (seek_perc)+"%";
+		}     
+	};
+
+	function seekbar_mouse_leave(evt){
+		timestamp_label.style.display = "none";
+		seekbar.style.height = "8px";
+		head_btn.style.display = "none";
+	};
+
+	function seekbar_mouse_click(evt){  
+		// console.log("clicked");      
+		let m_pos = (evt.clientX);
+		let seekbar_width = (seekbar.clientWidth);
+		if(window.innerWidth >= 768){m_pos = m_pos - 4;}
+		if(m_pos <= 0){m_pos = 0;}	
+		if(m_pos >= seekbar_width){m_pos = seekbar_width;}
+		let seek_perc = ((m_pos/seekbar_width) * 100);
+		let cur_time_from_duration = (seek_perc * (vidElement.duration/100));
+		let s_perc = ((cur_time_from_duration/vidElement.duration) * 100);
+		
+		current_slider.style.width = s_perc+"%";
+
+		// console.log(cur_time_from_duration);
+		// console.log(min+":"+sec);
+		vidElement.currentTime = cur_time_from_duration;
+	};
 
 	
-
-	//function for logging messages
-	var log_msg = (msg) => {
-		console.log(msg);
-	}
-
-	//event handler for input range changed
-	var handl = function(e){
-		//log_msg(e.target);
-	}
-
-	//event handler for video play
-	var play = function(e){		
-		if(e.target.parentElement.id == 'playBtn'||e.target.parentElement.parentElement.id == 'playBtn'){
-			if(vidElement.paused){			
-				vidElement.play();				
+	function play_btn_click(e){
+		// console.log(e);
+		// console.log(e.target.parentElement.parentElement.id);
+		if((e.target.id.toString() === "play_btn")||(e.target.parentElement.id.toString() === "play_btn")||(e.target.parentElement.parentElement.id.toString() === "play_btn")){
+			// console.log("got id");
+			if(vidElement.paused){
+				vidElement.play();
 			}
-		}		
-		else if(e.target.parentElement.id == 'pauseBtn'||e.target.parentElement.parentElement.id == 'pauseBtn'){
-			if(!vidElement.paused){			
+		}
+	};
+
+	function pause_btn_click(e){
+		if((e.target.id.toString() === "pause_btn")||(e.target.parentElement.id.toString() === "pause_btn")||(e.target.parentElement.parentElement.id.toString() === "pause_btn")){
+			// console.log("true con");
+			if(!vidElement.paused){
 				vidElement.pause();
 			}
-		}
-	}
+		}          
+	};
 
-	//event handler for video rePlay
-	var replay = function(e){
-		
-		if(e.target.parentElement.id == 'rePlayBtn'||e.target.parentElement.parentElement.id == 'rePlayBtn'){
-			if(vidElement.paused){	
-				vidElement.currentTime = 0;		
-				vidElement.play();
-				replay_btn.classList.add('hidden');
-				play_btn.classList.add('hidden');
-				pause_btn.classList.remove('hidden');
-			}
-		}
-	}
-	
-	//event handler for show controls
-	var showControls = function(e){
-		//custom_controls.classList.remove('hidden');
-	}
 
-	//event handler for hide controls
-	var hideControls = function(e){		
-		//custom_controls.classList.add('hidden');
-	}
-
-	//event handler for mute video
-	var mute = function(e){		
-		vidElement.muted = true;
-		mute_btn.classList.add('hidden');
-		un_mute_btn.classList.remove('hidden');
-	}
-
-	//event handler for unmute video
-	var unMute = function(e){		
-		vidElement.muted = false;
-		mute_btn.classList.remove('hidden');
-		un_mute_btn.classList.add('hidden');
-	}
+      
   
  
   
 	return (
 		<div>
+			<Helmet>
+				<meta charSet="utf-8" />
+				<title>{video_details.video_name}</title>
+				{/* <!-- open graph tags for website customised for every page --> */}
+				<meta property="og:title" content={`${page_meta_data.og_title}`} />
+				<meta property="og:url" content={`${window.location.href}`} />
+				<meta property="og:image" content={`${window.location.origin}${page_meta_data.og_image}`} />
+				<meta property="og:type" content="website" />
+				<meta property="og:description" content={`${page_meta_data.og_description}`} />
+				<meta property="og:locale" content="en_GB" />    
+				{/* <!-- information for twitter:card for customised for every page --> */}
+				<meta name="twitter:card" content="summary_large_image" />
+				<meta name="twitter:site" content="@styleprogssp" />
+				<meta name="twitter:creator" content="@styleprogssp" />
+				<meta name="twitter:title" content={`${page_meta_data.tw_title}`} />
+				<meta name="twitter:description" content={`${page_meta_data.tw_description}`} />
+				<meta name="twitter:image" content={`${window.location.origin}${page_meta_data.tw_image}`} />    
+				{/* <!-- seo tags for web(Google search) --> */}
+				<meta name="description" content={`${page_meta_data.page_description}`} />
+				{/* <meta name="keywords" content={`${JSON.parse(video_details.video_meta_details).page_keywords}`} /> */}
+				<meta name="robots" content={`${page_meta_data.page_robots}`} />
+				<meta name="author" content={`${page_meta_data.page_author}`} />    
+				{/* <!-- canonical tag for every page --> */}
+				<link rel="canonical" href={window.location.href} />
+			</Helmet>
 			<NavbarComponent />
 
-			<br/>
 
-			<div className='mx-2 grid grid-cols-1 gap-0 md:grid-cols-12'>
+			<div className='mt-14 mx-1 grid grid-cols-12 gap-0 place-items-start'>
 
-				<div className='col-span-9 md:mr-2'>
-					<div onMouseEnter={showControls} onMouseLeave={hideControls} className="relative w-[100%]">
-						<div id="loader_overlay" className="hidden px-1 z-20 absolute top-0 w-[100%] h-[100%] bg-black/[.6]">
-							<img id="loader" alt="" src="/6.gif" className='relative top-1/2 left-1/2' />							
-						</div>
+				<div className='col-span-12 md:col-span-9 w-full'>
+					<div className='grid grid-cols-1 gap-1 place-items-start w-full'>
 
-						{/* div for hiding right click on player */}
-						<div className="px-1 z-20 absolute top-0 w-[100%] h-[100%] bg-transparent"></div>
-
-						<div id="custom_controls" className="z-20 absolute bottom-0 w-[100%] h-auto bg-black/[.6]">
-							
-							<div id="default_track_progress" className='default_track_progress'></div>
-							<div id="buffer_track_progress" className='buffer_track_progress'></div>
-							<div id="played_track_progress" className='played_track_progress'></div>
-							{/* <input className='slider relative bottom-0' id="dur" type="range" min="0" step="0.01" max="100" onChange={handl} /> */}
-
-							
-							
-							<div id="vid_controls" className="flex invisible relative bottom-0 pt-5">
-								
-								<button id="rePlayBtn" onClick={replay} className="hidden text-4xl text-white font-bold p-1 rounded-full">
-									<MdReplayCircleFilled/>
-								</button>
-
-								<button id="playBtn" onClick={play} className="text-4xl text-white font-bold p-1 rounded-full">
-									<MdPlayCircle/>
-								</button>
-								
-								<button id="pauseBtn" onClick={play} className="text-4xl text-white font-bold p-1 rounded-full">
-									<MdPauseCircle />
-								</button>
-
-								<button id="muteBtn" onClick={mute} className="text-4xl text-white font-bold p-1 rounded-full">
-									<MdVolumeOff />
-								</button>
-
-								<button id="unMuteBtn" onClick={unMute} className="text-4xl text-white font-bold p-1 rounded-full">
-									<MdVolumeUp />
-								</button>
-								
-								<h5 id="current_time_heading" className='text-white text-xl mt-1 ml-3'>0:00</h5>
-								<h5 id="current_time_heading" className='text-white text-xl mt-1 ml-[4px]'>/</h5>							
-								<h5 id="total_time_heading" className='text-white text-xl mt-1 ml-[4px]'>0:00</h5>
+						<div id="main" className="main_container">
+							<div id="loader_overlay" className="flex flex-wrap justify-center px-1 z-20 absolute top-0 w-[100%] h-[100%] bg-black/[.6]">
+								<img id="loader" alt="" src="/app/6.gif" className='self-center w-[50px] h-[50px]' />							
 							</div>
+
+							
+							<video className='w-full h-full' id='video_cont' poster={video_details.thumbnail}>
+							</video>
+
+							{/* div for hiding right click on player */}
+							<div className="px-1 z-20 absolute top-0 w-[100%] h-[100%] bg-transparent"></div>
+
+							<div id="overlay_controls_bottom" className="overlay_controls_bottom">
+								
+								<div id="seekbar" className="seekbar_controls">
+									<div id="total" className="total"></div>
+									<div id="stream_slider" className="stream_slider"></div>            
+									<div id="current_slider" className="current_slider">
+										<div className="head_btn" id="head_btn"></div>
+									</div>
+								
+									<label id="timestamp_label" className="timestamp_label"></label>
+								</div>
+								
+								
+								<div id="vid_controls" className="vid_controls">	
+									<button id='play_btn' className='btn'>
+										<FaPlay/>
+									</button>
+									<button id='pause_btn' className='btn'><FaPause /></button>
+								</div>
+								<div className='vid_controls'>
+									<span id="current_time_label" style={{"marginLeft":"20px","color":"white"}}>00:00</span>
+									<span style={{"color":"white"}}>/</span>            
+									<span id="duration_label" style={{"color":"white"}}>00:00</span>
+								</div>
+								<div className="vid_controls" style={{"float":"right"}}>
+									<button id="full_screen_btn" className='btn'><FaExpand /></button>
+									<button onClick={exit_full_screen} id="exit_full_screen_btn" className='btn hidden'><FaCompress /></button>
+								</div>
+								
+								
+							</div> 
+							
+							<div id="overlay_controls_top" className='overlay_controls_top'>
+								<span className='text-white text-lg'>{video_details.video_name}</span>
+							</div>
+							
+							
 						</div>
 						
-						<video className='bg-black' autoPlay={false} id='video_cont' controls={true} muted={true} poster="/poster.png">
-							{/* <source src='/sample-mp4-file.mp4' type='video/mp4'/> */}
-						</video> 
-						
-					</div>
-				</div>
+						<div>
+							<span className='video_title'>{video_details.video_name}</span>
+						</div>
+						<div>
+							<span className='video_desc'>{page_meta_data.page_description}</span>
+						</div>
 
-				<div className='col-span-3 w-[100%] mt-5 md:mt-0'>
-					<SideVideoComponent vid_to_leave={id} />
+					</div>		
 				</div>
+				
+				<SideVideoComponent vid_to_leave={id} />
+				
 
 			</div>
-			
 		
 		</div>
 	);
