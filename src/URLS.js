@@ -1,4 +1,4 @@
-const api_route = '/system/api/v1';
+export const api_route = '/system/api/v1';
 export const main_route = "/app";
 // const url_prefixer = '';
 export var url_get_video_list = `${api_route}/get_vid`;

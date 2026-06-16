@@ -1,3 +1,9 @@
+import Echo from "laravel-echo";
+import Pusher from "pusher-js";
+import { api_route } from "./URLS";
+
+let channel = null;
+
 export let app_title = "Code Cabinet Studios";
 export function updateProgressBar(visible_status, progress){
     if(document.getElementById("progress_bar") !== null){
@@ -44,4 +50,50 @@ export function filter_input(input){
     input = input.replace(/[^a-zA-Z ]/g, "");
     input = input.trim()
     return input;
+}
+
+export function getCurrentUser() {
+    let cur_user = window.localStorage.getItem("user") !== null ? window.localStorage.getItem("user") : null;
+    if (cur_user === null) {
+        return null;
+    }
+    else {
+        return JSON.parse(window.localStorage.getItem("user"));
+    }
+}
+
+export async function connectToSocket(){
+    console.log(process.env.REACT_APP_PUSHER_APP_KEY);
+    
+    // return null;
+    if (channel !== null) {
+        console.log("cannel is not nul");        
+        return channel;
+    }
+    else{
+        console.log("cannel nul");
+    }
+
+    let user = getCurrentUser() !== null ? getCurrentUser() : null;
+    
+    if(user === null){return null;}
+    
+    try{
+        window.Pusher = Pusher;
+        
+        Pusher.logToConsole = true;
+        
+        window.Echo = new Echo({
+            broadcaster: 'pusher',
+            key: process.env.REACT_APP_PUSHER_APP_KEY,
+            cluster: 'eu',
+            forceTLS: true,
+            authEndpoint: `${api_route}/broadcasting/auth`,
+        });
+        
+        return window.Echo;
+    }
+    catch(exception){
+        console.error(exception);
+    }
 }

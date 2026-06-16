@@ -11,24 +11,37 @@ import PodcastsComponent from './components/PodcastsComponent/PodcastsComponent'
 import VerticalsComponent from './components/VerticalsComponent/VerticalsComponent';
 
 import InvalidRouteComponent from './components/InvalidRouteComponent/InvalidRouteComponent';
+import DashboardComponent from './components/DashboardComponent/DashboardComponent';
+import { SocketProvider } from './contexts/SocketContext';
+import { Protected } from './middlewares/Protected';
 
 const root = ReactDOM.createRoot(document.getElementById('root'));
 root.render(
-  <BrowserRouter>
-    <Routes>
-      <Route path="/app" element={<HomePageComponent />} />
-      <Route path="/app/podcasts" element={<PodcastsComponent />} />
-      <Route path="/app/verticals" element={<VerticalsComponent />} />
-      <Route path="/app/play/:id" element={<PlayerComponent />}/>
-      <Route path="/app/search" element={<SearchComponent />}/>
-      <Route path="/app/sign-in" element={<Login />}/>
-      <Route path="/app/sign-up" element={<Login />}/>
+    <BrowserRouter>
+        <Routes>
+            <Route path="/app" element={<HomePageComponent />} />
+            <Route path="/app/podcasts" element={<PodcastsComponent />} />
+            <Route path="/app/verticals" element={<VerticalsComponent />} />
+            <Route path="/app/play/:id" element={<PlayerComponent />}/>
+            <Route path="/app/search" element={<SearchComponent />}/>
+            <Route path="/app/sign-in" element={<Login />}/>
+            <Route path="/app/sign-up" element={<Login />}/>
+            
+            
+            <Route path="/app/user/dashboard" element={
+                <SocketProvider>
+                    <Protected>
+                        <DashboardComponent />
+                    </Protected>
+                </SocketProvider>
+            }/>            
+            
 
-      <Route path="*"  element={<InvalidRouteComponent />} />
-      
-      
-    </Routes>
-  </BrowserRouter>
+            <Route path="*"  element={<InvalidRouteComponent />} />
+            
+            
+        </Routes>
+    </BrowserRouter>
 );
 
 // If you want to start measuring performance in your app, pass a function
