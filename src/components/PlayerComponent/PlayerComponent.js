@@ -1,4 +1,4 @@
-import React, {useEffect,useState} from 'react';
+import React, {useEffect,useState,useRef} from 'react';
 import { useLocation, useParams } from 'react-router-dom';
 import { Helmet } from 'react-helmet';
 import NavbarComponent from '../NavbarComponent/NavbarComponent';
@@ -13,7 +13,10 @@ export default function PlayerComponent() {
 	let {id} = useParams();
 	const[video_details,set_video_details] = useState({});
 	const[page_meta_data,set_page_meta_data] = useState({});
+	const videoRef = useRef(null);
 	let {state} = useLocation();
+	
+	let hls = null;
 
 	let vidElement           = null;
 	let loader_overlay       = null;
@@ -35,8 +38,10 @@ export default function PlayerComponent() {
 	let timeout = null;
 	
 	useEffect(() => {
+
+		
 		if((state === undefined)||(state === null)){
-			load_video_details();
+			
 		}
 		else{
 			set_video_details(state.result.data);
@@ -80,8 +85,6 @@ export default function PlayerComponent() {
 		vidElement.addEventListener('canplaythrough',handle);
 		vidElement.addEventListener('durationchange',handle);
 		vidElement.addEventListener('load',handle);
-		vidElement.addEventListener('progress',get_progress);
-		vidElement.addEventListener('seeked',get_progress);
 		vidElement.addEventListener('seeking',handle);
 		vidElement.addEventListener('waiting',handle);
 		vidElement.addEventListener('seeked',handle);
@@ -103,24 +106,13 @@ export default function PlayerComponent() {
 		pause_btn.addEventListener('click',pause_btn_click);
 
 		// load_video_details();
+		
+		load_video_details();
 
-		if(Hls.isSupported()) {
-			var hls = new Hls();
-			hls.loadSource('/playbackstation/content/'+id+'/output.m3u8');
-			hls.attachMedia(vidElement);
-			hls.on(Hls.Events.MANIFEST_PARSED,function() {
-				// video.play();
-			});
-		}
-		// hls.js is not supported on platforms that do not have Media Source Extensions (MSE) enabled.
-		// When the browser has built-in HLS support (check using `canPlayType`), we can provide an HLS manifest (i.e. .m3u8 URL) directly to the video element throught the `src` property.
-		// This is using the built-in support of the plain video element, without using hls.js.
-		else if (vidElement.canPlayType('application/vnd.apple.mpegurl')) {
-			vidElement.src = '/videos/m3u8/stream/output.m3u8';
-			vidElement.addEventListener('canplay',function() {
-				vidElement.play();
-			});
-		}
+		return() => {
+			hls.destroy();
+		};
+		
 	},[id]);
 
 	async function load_video_details(){
@@ -136,6 +128,30 @@ export default function PlayerComponent() {
 			let result = await response.json();
 			if((result.status) && (result.data !== null)){
 				set_video_details(result.data);
+				if(Hls.isSupported()) {
+					hls = new Hls({
+						maxBufferLength: 30,
+						enableWorker: true,
+						lawLatencyMode: false
+					});
+					hls.loadSource('https://weymvgdvhebsmjeqtpmb.supabase.co/storage/v1/object/public/ccstudios_stream_bucket/'+result.data.video_stream_path);
+					hls.attachMedia(vidElement);
+					
+					
+					hls.on(Hls.Events.MANIFEST_PARSED,function() {
+						// video.play();
+						console.log('parsed');
+						vidElement.addEventListener('progress',get_progress);
+						vidElement.addEventListener('seeked',get_progress);
+						
+					});
+				}
+				else if (vidElement.canPlayType('application/vnd.apple.mpegurl')) {
+					vidElement.src = '/videos/m3u8/stream/output.m3u8';
+					vidElement.addEventListener('canplay',function() {
+						vidElement.play();
+					});
+				}
 				// document.title = result.data.video_name;
 			}
 		}
@@ -197,6 +213,7 @@ export default function PlayerComponent() {
 			// play_btn.style.display = "inline";
 		}
 		else if((e.type.toString() === "durationchange")){
+			
 			let min = Math.floor((e.target.duration) / 60);
 			let sec = Math.floor((e.target.duration) % 60);
 			if(min.toString().length === 1){min = "0"+min;}
@@ -219,23 +236,30 @@ export default function PlayerComponent() {
 	}
 
 	function get_progress(e){
-		// console.log(e);
-		var buffered = e.target.buffered.end((e.target.buffered.length-1));
-		var duration = e.target.duration;
-		var buffered_percentage = (buffered / duration) * 100;
-		// let seekbar_width = (seekbar.clientWidth);
-		// let cur_buffer_perc_from_client_wid = (buffered_percentage * (seekbar_width/100));
-		// console.log(cur_buffer_perc_from_client_wid);
-		stream_slider.style.width = buffered_percentage+"%";
-		// console.log("buffered: " + buffered);
-		// console.log("duration: " + duration);
-		// console.log("buffered%: " + buffered_percentage);
-		// console.log(buffered);
+		
+		try{
+			var buffered = e.target.buffered.end((e.target.buffered.length-1));
+			var duration = e.target.duration;
+			var buffered_percentage = (buffered / duration) * 100;
+			// let seekbar_width = (seekbar.clientWidth);
+			// let cur_buffer_perc_from_client_wid = (buffered_percentage * (seekbar_width/100));
+			// console.log(cur_buffer_perc_from_client_wid);
+			stream_slider.style.width = buffered_percentage+"%";
+			// console.log("buffered: " + buffered);
+			// console.log("duration: " + duration);
+			// console.log("buffered%: " + buffered_percentage);
+			// console.log(buffered);
+		}
+		catch(e){
+			console.error(e);			
+		}
 	}
 
 	function update_time(evt){
 		let cur_time = evt.target.currentTime;
-		let duration = evt.target.duration;          
+		let duration = evt.target.duration; 
+		
+		         
 		let seek_perc = ((cur_time/duration) * 100);
 		// let seekbar_width = (seekbar.clientWidth);
 		// let cur_seek_perc_from_client_wid = (seek_perc * (seekbar_width/100));
@@ -248,7 +272,8 @@ export default function PlayerComponent() {
 			sec = ("0"+sec);
 		}
 		current_time_label.innerHTML= min+":"+sec;
-		duration_label.innerHTML= Math.floor(duration/60)+":"+Math.floor(duration%60);
+		
+		
 		current_slider.style.width = seek_perc+"%";
 		if(seek_perc > 90){
 			head_btn.style.right = "-5px";
@@ -356,31 +381,6 @@ export default function PlayerComponent() {
   
 	return (
 		<div>
-			<Helmet>
-				<meta charSet="utf-8" />
-				<title>{video_details.video_name}</title>
-				{/* <!-- open graph tags for website customised for every page --> */}
-				<meta property="og:title" content={`${page_meta_data.og_title}`} />
-				<meta property="og:url" content={`${window.location.href}`} />
-				<meta property="og:image" content={`${window.location.origin}${page_meta_data.og_image}`} />
-				<meta property="og:type" content="website" />
-				<meta property="og:description" content={`${page_meta_data.og_description}`} />
-				<meta property="og:locale" content="en_GB" />    
-				{/* <!-- information for twitter:card for customised for every page --> */}
-				<meta name="twitter:card" content="summary_large_image" />
-				<meta name="twitter:site" content="@styleprogssp" />
-				<meta name="twitter:creator" content="@styleprogssp" />
-				<meta name="twitter:title" content={`${page_meta_data.tw_title}`} />
-				<meta name="twitter:description" content={`${page_meta_data.tw_description}`} />
-				<meta name="twitter:image" content={`${window.location.origin}${page_meta_data.tw_image}`} />    
-				{/* <!-- seo tags for web(Google search) --> */}
-				<meta name="description" content={`${page_meta_data.page_description}`} />
-				{/* <meta name="keywords" content={`${JSON.parse(video_details.video_meta_details).page_keywords}`} /> */}
-				<meta name="robots" content={`${page_meta_data.page_robots}`} />
-				<meta name="author" content={`${page_meta_data.page_author}`} />    
-				{/* <!-- canonical tag for every page --> */}
-				<link rel="canonical" href={window.location.href} />
-			</Helmet>
 			<NavbarComponent />
 
 

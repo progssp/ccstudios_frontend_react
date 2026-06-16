@@ -82,15 +82,17 @@ export default function SideVideoComponent() {
             {video_list.map((obj,i) => {
                 return(
                     <div className='side_video_card_container' key={obj.id} onClick={()=>get_video_details(i)}>
-                        <div className="rounded overflow-hidden shadow-lg">
-                            <img className="w-full" src={(obj.thumbnail == null)?"/poster.png":obj.thumbnail} alt={obj.video_name} />
-                            <div className="px-6 py-4">
-                                <div className="vid_title">{obj.video_name}</div>
-                                <p className="text-gray-700 text-base">
-                                    
-                                </p>
-                            </div>
-                        </div>              
+                        <Link to={`/app/play/${obj.video_name_identifier}`}>
+                            <div className="rounded overflow-hidden shadow-lg">
+                                <img className="w-full" src={(obj.thumbnail == null)?"/poster.png":obj.thumbnail} alt={obj.video_name} />
+                                <div className="px-6 py-4">
+                                    <div className="vid_title">{obj.video_name}</div>
+                                    <p className="text-gray-700 text-base">
+                                        
+                                    </p>
+                                </div>
+                            </div>              
+                        </Link>
                     </div>
                 )
             })}

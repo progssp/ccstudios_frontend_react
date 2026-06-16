@@ -26,9 +26,6 @@ const NavbarComponent = () => {
   function check_auth(){
     fetch(check_auth_api_route,{
       method: 'POST',
-      headers: {
-          'Content-Type': 'application/x-www-form-urlencoded'
-      }
     })
     .then(r => r.json())
     .then(response => {
@@ -252,22 +249,22 @@ const NavbarComponent = () => {
                         {
                           (window.localStorage.getItem("darkmode")!==null)?
                             (window.localStorage.getItem("darkmode") === "dark")?
-                              <select onChange={get_dark_mode_value} id='theme_chooser_select'>
-                                <option value="dark" key="" selected>Dark</option>
-                                <option value="light" key="">Light</option>
-                                <option value="system" key="">System</option>
+                              <select onChange={get_dark_mode_value} id='theme_chooser_select' defaultValue={`dark`}>
+                                <option value="dark" key="dark">Dark</option>
+                                <option value="light" key="light">Light</option>
+                                <option value="system" key="system">System</option>
                               </select>
                             :                
-                              <select onChange={get_dark_mode_value} id='theme_chooser_select'>
-                                <option value="dark" key="">Dark</option>
-                                <option value="light" key="" selected>Light</option>
-                                <option value="system" key="">System</option>
+                              <select onChange={get_dark_mode_value} id='theme_chooser_select' defaultValue={`light`}>
+                                <option value="dark" key="dark">Dark</option>
+                                <option value="light" key="light">Light</option>
+                                <option value="system" key="system">System</option>
                               </select>
                           :
-                          <select onChange={get_dark_mode_value} id='theme_chooser_select'>
-                            <option value="dark" key="">Dark</option>
-                            <option value="light" key="">Light</option>
-                            <option value="system" key="" selected>System</option>
+                          <select onChange={get_dark_mode_value} id='theme_chooser_select' defaultValue={`system`}>
+                            <option value="dark" key="dark">Dark</option>
+                            <option value="light" key="light">Light</option>
+                            <option value="system" key="system">System</option>
                           </select>
                         }
                           
