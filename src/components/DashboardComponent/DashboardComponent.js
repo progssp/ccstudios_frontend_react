@@ -7,37 +7,29 @@ import { Link } from 'react-router-dom';
 
 const DashboardComponent = () => {
 
-    const echo = usePusherSocket();
+    const {auth_status,user,pusher,pusherStatus} = usePusherSocket();
 
     let nav = useNavigate(); 
     const [param] = useSearchParams("");
     let activeSearch = param.get("query"); 
   
-
-    const [auth_status,set_auth_status] = useState(null);
-    const [user,set_user] = useState({});
-  
     useEffect(() => {
-        
-    },[echo]);
+        const channel = pusher.private('user-2').listen('.new.user.notification',(data) => {
+            console.log(data);            
+        });
+    },[pusher,auth_status]);
 
 
   
     return (
         <div>
-            {(!echo)?(
-                <div>
-                    <p>connecting...</p>
-                </div>
-            )
-            :
-            (
-                <div>
-                    <Link to={`/app/user/dashboard`}><p>Dashboard</p></Link>
-                    <Link to={`/app/user/dashboard2`}><p>Dashboard2</p></Link>
-                    <Link to={`/app/user/dashboard3`}><p>Dashboard3</p></Link>
-                </div>
-            )}
+            
+                
+            <Link to={`/app/user/dashboard`}><p>Dashboard</p></Link>
+            <Link to={`/app/user/dashboard2`}><p>Dashboard2</p></Link>
+            <Link to={`/app/user/dashboard3`}><p>Dashboard3</p></Link>
+                
+            
         </div>
     );
 

@@ -30,9 +30,7 @@ root.render(
             
             <Route path="/app/user/dashboard" element={
                 <SocketProvider>
-                    <Protected>
-                        <DashboardComponent />
-                    </Protected>
+                    <DashboardComponent />
                 </SocketProvider>
             }/>            
             
