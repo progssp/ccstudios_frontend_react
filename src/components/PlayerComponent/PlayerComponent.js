@@ -2,7 +2,7 @@ import React, {useEffect,useState,useRef} from 'react';
 import { useLocation, useParams } from 'react-router-dom';
 import { Helmet } from 'react-helmet';
 import NavbarComponent from '../NavbarComponent/NavbarComponent';
-import { load_video_details_route } from '../../URLS';
+import { load_video_details_route, test_thumbnail_route } from '../../URLS';
 import './player.css';
 import SideVideoComponent from '../SideVideoComponent/SideVideoComponent';
 import { FaPlay,FaExpand,FaCompress, FaPause } from 'react-icons/fa';
@@ -128,21 +128,25 @@ export default function PlayerComponent() {
 			let result = await response.json();
 			if((result.status) && (result.data !== null)){
 				set_video_details(result.data);
+				set_page_meta_data(JSON.parse(result.data.video_meta_details));
 				if(Hls.isSupported()) {
 					hls = new Hls({
 						maxBufferLength: 30,
 						enableWorker: true,
 						lawLatencyMode: false
 					});
-					hls.loadSource('https://weymvgdvhebsmjeqtpmb.supabase.co/storage/v1/object/public/ccstudios_stream_bucket/'+result.data.video_stream_path);
+					// hls.loadSource('https://weymvgdvhebsmjeqtpmb.supabase.co/storage/v1/object/public/ccstudios_stream_bucket/'+result.data.video_stream_path);
+					hls.loadSource(result.data.video_stream_path);
 					hls.attachMedia(vidElement);
 					
 					
-					hls.on(Hls.Events.MANIFEST_PARSED,function() {
+					hls.on(Hls.Events.MANIFEST_PARSED,function(event, data) {
 						// video.play();
 						console.log('parsed');
 						vidElement.addEventListener('progress',get_progress);
 						vidElement.addEventListener('seeked',get_progress);
+
+						const levels = hls.levels;
 						
 					});
 				}
@@ -395,7 +399,7 @@ export default function PlayerComponent() {
 							</div>
 
 							
-							<video className='w-full h-full' id='video_cont' poster={video_details.thumbnail}>
+							<video className='w-full h-full' id='video_cont' poster={(video_details.thumbnail === null)?test_thumbnail_route:video_details.thumbnail}>
 							</video>
 
 							{/* div for hiding right click on player */}
@@ -444,7 +448,7 @@ export default function PlayerComponent() {
 							<span className='video_title'>{video_details.video_name}</span>
 						</div>
 						<div>
-							<span className='video_desc'>{page_meta_data.page_description}</span>
+							<span className='video_desc'>{(page_meta_data !== null)?page_meta_data.video_desc:'no desc'}</span>
 						</div>
 
 					</div>		

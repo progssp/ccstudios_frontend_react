@@ -8,10 +8,11 @@
 .main_container {
   @apply w-full relative;
   z-index: 10;
+  background-color: black;
 }
 
 .overlay_controls_bottom {
-  display: inline;
+  display: none;
   position: absolute;
   width:100%;
   height: auto;

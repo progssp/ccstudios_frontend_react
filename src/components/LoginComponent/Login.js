@@ -83,7 +83,8 @@ const Login = () => {
                 document.querySelector('#success_alert').classList.remove('hidden');
                 document.querySelector('#error_alert').classList.add('hidden');
 
-                navigate(main_route); 
+                // navigate(main_route); 
+                window.location.href = main_route;
             }
             else{
                 let err = [];

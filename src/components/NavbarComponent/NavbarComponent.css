@@ -57,6 +57,9 @@
     position: fixed;
     transition: 0.4s;
 }
+.navbar .left_links {
+    @apply flex items-center;
+}
 .navbar .left_links .link {
     display: none;
     transition: 0.2s;

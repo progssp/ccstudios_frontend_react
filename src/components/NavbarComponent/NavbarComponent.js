@@ -8,44 +8,24 @@ import DownnavbarComponent from '../DownnavbarComponent/DownnavbarComponent';
 import { app_title, filter_input, getDarkMode } from '../../extra';
 import logo from "../../logo.svg";
 import { connectToSocket,getCurrentUser } from '../../extra';
+import { FaBars } from 'react-icons/fa6';
+import { usePusherSocket } from '../../contexts/SocketContext';
 
 const NavbarComponent = () => {  
 
     let nav = useNavigate(); 
     const [param] = useSearchParams("");
-    let activeSearch = param.get("query"); 
-  
+    let activeSearch = param.get("query");
+    const {auth_status,user,pusher,pusherStatus} = usePusherSocket(); 
+    // const [auth_status,set_auth_status] = useState(false);
 
-    const [auth_status,set_auth_status] = useState(null);
-    const [user,set_user] = useState({});
+    
   
     useEffect(() => {
-        // console.log(window.location.pathname);
-        check_auth();
+        // console.log(auth_status);
+        
+        
     },[]);
-
-
-    function check_auth(){
-        fetch(check_auth_api_route,{
-        method: 'POST',
-        })
-        .then(r => r.json())
-        .then(async (response) => {
-            console.log(response);
-            if(response.status){
-                // window.location.reload();
-                set_auth_status("success");
-                set_user(response.user);
-                window.localStorage.setItem("user",JSON.stringify(response.user));
-            }
-            else{
-            set_auth_status("error");
-            }
-        })
-        .catch(err => {
-            console.error(err);
-        });
-    }
 
     function logout_request(){
         fetch(logout_api_route,{
@@ -58,11 +38,11 @@ const NavbarComponent = () => {
         .then(response => {
             // console.log(response);
             if(response.status){
-            window.location.reload();
-            window.localStorage.removeItem("user");
+                window.location.reload();
+                window.localStorage.removeItem("user");
             }
             else{
-            set_auth_status("error");
+            
             }
         })
         .catch(err => {
@@ -137,16 +117,18 @@ const NavbarComponent = () => {
         if(theme === "dark"){
             document.documentElement.className = "dark";
             window.localStorage.setItem("darkmode","dark");
-            document.body.style.backgroundColor = "rgb(54,54,54)";
+            // document.body.style.backgroundColor = "rgb(54,54,54)";
         }
         else if(theme === "light"){
             document.documentElement.className = "light";
             window.localStorage.setItem("darkmode","light");
-            document.body.style.backgroundColor = "white";
+            // document.body.style.backgroundColor = "white";
         }
         else{
+            document.documentElement.classList.remove("light");
+            document.documentElement.classList.remove('dark');
             window.localStorage.removeItem("darkmode");
-            window.location.reload();      
+            // window.location.reload();        
         }
     }
 
@@ -157,47 +139,48 @@ const NavbarComponent = () => {
             <div className='navbar' id="navbar">
 
                 <div className='left_links'>
-                <Link to={"/app"}>
-                    <img src={logo} style={{"display":"inline-block","width":"auto"}} />
-                </Link>
+                    <FaBars className='text-3xl text-text-color mr-2'/>
+                    <Link to={"/app"}>
+                        <img src={logo} style={{"display":"inline-block","width":"40px"}} />
+                    </Link>
                 
-                <Link className='link ml-[40px]' to={"/app"}>Home</Link>
-                <Link className='link' to={"/app/podcasts"}>Podcasts</Link>
-                <Link className='link' to={"/app/verticals"}>Verticals</Link>
+                    <Link className='link ml-[40px]' to={"/app"}>Home</Link>
+                    <Link className='link' to={"/app/podcasts"}>Podcasts</Link>
+                    <Link className='link' to={"/app/verticals"}>Verticals</Link>
                 </div>
 
 
                 <div id="search_navbar" className='search_navbar'>
                     <form onSubmit={handleSubmit}>
-                    <input id="search_tf" type="text" placeholder='Search here...'/>
-                    <button type="submit" className='submit_btn'><MdSearch/></button>
+                        <input id="search_tf" type="text" placeholder='Search here...'/>
+                        <button type="submit" className='submit_btn'><MdSearch/></button>
                     </form>
                 </div>
                 
                 
                 <div className='right_links'>
-                <button className='link' id="show_menu_btn" onClick={showMoreSubmen}>
-                    <FaEllipsisV className='inline text-white'/>            
-                </button>
+                    <button className='link' id="show_menu_btn" onClick={showMoreSubmen}>
+                        <FaEllipsisV className='inline text-white'/>            
+                    </button>
 
-                <button className='search_modal_trigger' onClick={showSearchModal}>
-                    <FaSearch />
-                </button>
+                    <button className='search_modal_trigger' onClick={showSearchModal}>
+                        <FaSearch />
+                    </button>
                 
                 
 
-                {
-                (auth_status === "loading")?
-                    (<button className='link'>Loading...</button>):
-                    (auth_status === "success")?
-                    (
-                        <div className='inline'>
-                        <Link className="link" to={`/app/user/dashboard`}>{user.username}</Link>
-                        <Link className='link' onClick={logout}>Sign out</Link>
-                        </div>
-                    ):
-                    (<Link className='link' to={"/app/sign-in"}>Sign in</Link>)
-                }
+                    {
+                    (auth_status === "loading")?
+                        (<button className='link'>Loading...</button>):
+                        (auth_status)?
+                        (
+                            <div className='inline'>
+                                <Link className="link" to={`/app/user/dashboard`}>{user.username}</Link>
+                                <Link className='link' onClick={logout}>Sign out</Link>
+                            </div>
+                        ):
+                        (<Link className='link' to={"/app/sign-in"}>Sign in</Link>)
+                    }
                 
                 </div>        
             </div>
@@ -236,7 +219,7 @@ const NavbarComponent = () => {
                 </div>
             </div>
 
-            <div id="settings_modal" style={{"zIndex":"100"}} className={`hidden overflow-y-scroll fixed top-0 px-3 bg-[#000000ec] items-center justify-center h-screen w-screen sm:px-[15%] md:px-[25%] lg:px-[30%]`}>
+            <div id="settings_modal" style={{"zIndex":"100"}} className={`hidden inset-0 bg-black/40 backdrop-blur-md transform transition-all duration-300 scale-100 opacity-100 overflow-y-scroll fixed top-0 px-3 items-center justify-center h-screen w-screen sm:px-[15%] md:px-[25%] lg:px-[30%]`}>
                 <div className="relative z-50 w-full max-h-full">
                     <div className="relative w-full">
                         {/* <!-- Modal content --> */}

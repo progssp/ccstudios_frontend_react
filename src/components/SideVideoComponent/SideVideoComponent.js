@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import {Link,useNavigate, useParams} from "react-router-dom";
-import { url_get_video_list,load_video_details_route } from "../../URLS";
+import { url_get_video_list,load_video_details_route, test_thumbnail_route } from "../../URLS";
 import { updateProgressBar } from "../../extra";
 import "./SideVideoComponent.css";
 
@@ -84,7 +84,7 @@ export default function SideVideoComponent() {
                     <div className='side_video_card_container' key={obj.id} onClick={()=>get_video_details(i)}>
                         <Link to={`/app/play/${obj.video_name_identifier}`}>
                             <div className="rounded overflow-hidden shadow-lg">
-                                <img className="w-full" src={(obj.thumbnail == null)?"/poster.png":obj.thumbnail} alt={obj.video_name} />
+                                <img className="w-full" src={(obj.thumbnail === null)?test_thumbnail_route:obj.thumbnail} alt={obj.video_name} />
                                 <div className="px-6 py-4">
                                     <div className="vid_title">{obj.video_name}</div>
                                     <p className="text-gray-700 text-base">
