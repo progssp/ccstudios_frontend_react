@@ -6,7 +6,10 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        'app-nav-bar-color': '#1a2451'
+        'app-nav-bar-color': '#1a2451',
+        'text-color': 'var(--text_color)',
+        'normal_btn_bgcolor': 'var(--normal_btn_bgcolor)',
+        'normal_btn_text_color': 'var(--normal_btn_text_color)',
       }
     },
     screens: {

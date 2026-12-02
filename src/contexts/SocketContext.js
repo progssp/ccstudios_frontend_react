@@ -60,7 +60,6 @@ export const SocketProvider = ({children}) => {
         return()=>{
             if(pusher){
                 pusher.disconnect();
-                pusher = null;
                 setPusher(null);
             }
         }
@@ -81,7 +80,10 @@ export const SocketProvider = ({children}) => {
             });
             const result = await response.json();
             if(!result.status){
-                window.location.href = "/app";
+                if(window.location.pathname === "/app/user/dashboard"){                
+                    window.location.href = "/app/sign-in";
+                }
+                return undefined;
             }
 
             set_auth_status(true);
@@ -95,7 +97,7 @@ export const SocketProvider = ({children}) => {
     }
 
     return(
-        <SocketContext.Provider value={{auth_status,user,pusher,pusherStatus}}>
+        <SocketContext.Provider value = {{ auth_status, user, pusher, pusherStatus }}>
             {children}
         </SocketContext.Provider>
     );

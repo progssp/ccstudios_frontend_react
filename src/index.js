@@ -13,24 +13,71 @@ import VerticalsComponent from './components/VerticalsComponent/VerticalsCompone
 import InvalidRouteComponent from './components/InvalidRouteComponent/InvalidRouteComponent';
 import DashboardComponent from './components/DashboardComponent/DashboardComponent';
 import { SocketProvider } from './contexts/SocketContext';
-import { Protected } from './middlewares/Protected';
+import { NotificationProvider } from './contexts/NotificationContext';
+import { frontend_podcasts_route, frontend_search_route, frontend_sign_in_route, frontend_sign_up_route, frontend_user_content_route, frontend_user_dashboard_route, frontend_verticals_route, frontend_watch_route, main_route } from './URLS';
+import ContentComponent from './components/ContentComponent/ContentComponent';
 
 const root = ReactDOM.createRoot(document.getElementById('root'));
 root.render(
     <BrowserRouter>
         <Routes>
-            <Route path="/app" element={<HomePageComponent />} />
-            <Route path="/app/podcasts" element={<PodcastsComponent />} />
-            <Route path="/app/verticals" element={<VerticalsComponent />} />
-            <Route path="/app/play/:id" element={<PlayerComponent />}/>
-            <Route path="/app/search" element={<SearchComponent />}/>
-            <Route path="/app/sign-in" element={<Login />}/>
-            <Route path="/app/sign-up" element={<Login />}/>
+
+            <Route path = {main_route} element = {
+                <SocketProvider><NotificationProvider>
+                    <HomePageComponent />
+                </NotificationProvider></SocketProvider>
+            } />
+
+            <Route path = {frontend_podcasts_route} element={
+                <SocketProvider><NotificationProvider>
+                    <PodcastsComponent />
+                    </NotificationProvider></SocketProvider>
+            } />
+            
+            <Route path = {frontend_verticals_route} element={
+                <SocketProvider><NotificationProvider>
+                    <VerticalsComponent />
+                </NotificationProvider></SocketProvider>
+            } />
+            
+            <Route path = {`${frontend_watch_route}/:id`} element = {
+                <SocketProvider><NotificationProvider>
+                    <PlayerComponent />
+                </NotificationProvider></SocketProvider>
+                }/>
+            
+            <Route path={frontend_search_route} element={
+                <SocketProvider><NotificationProvider>
+                    <SearchComponent />
+                </NotificationProvider></SocketProvider>
+                }/>
+            
+            <Route path = {frontend_sign_in_route} element={
+                <SocketProvider><NotificationProvider>
+                    <Login />
+                </NotificationProvider></SocketProvider>
+                }/>
+            
+            <Route path = {frontend_sign_up_route} element={
+                <SocketProvider><NotificationProvider>
+                    <Login />
+                </NotificationProvider></SocketProvider>
+            }/>
             
             
-            <Route path="/app/user/dashboard" element={
+            <Route path = {frontend_user_dashboard_route} element={
                 <SocketProvider>
-                    <DashboardComponent />
+                    <NotificationProvider>
+                        <DashboardComponent />
+                    </NotificationProvider>
+                </SocketProvider>
+            }/>
+
+            <Route path = {frontend_user_content_route} element={
+                <SocketProvider>
+                    <NotificationProvider>
+                        <ContentComponent />
+                    </NotificationProvider>
                 </SocketProvider>
             }/>            
             

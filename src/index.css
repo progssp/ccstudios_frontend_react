@@ -4,81 +4,77 @@
 
 /* Light mode */
 @media (prefers-color-scheme: light) {
-  :root {
-    --background_color:rgb(77,151,238);
-    --text_color:rgb(255, 255, 255);
-    --vid_title_text_color:rgb(63, 63, 63);
-    --theme_chooser_panel_color:rgb(124, 124, 124);
-    --input_text_color:rgb(0,0,0);
-    --search_navbar_submit_btn_bgcolor:rgb(179, 255, 0);
-    --search_navbar_input_bgcolor:rgb(255,255,255);
-    --login_input_bgcolor:rgb(232, 232, 232);
-    --login_form_container_bgcolor:rgb(245, 245, 245);
-    --vid_card_bgcolor:rgb(255,255,255);
-    --btn_bgcolor:rgb(77,151,238);
-    --btn_text_color:rgb(255,255,255);
-    --normal_btn_bgcolor:rgb(116, 116, 116);
-    --normal_btn_text_color:rgb(255,255,255);
-  }
-  body{
-    background-color: rgb(255, 255, 255);
-  }
-  :root.dark {
-    --background_color:rgb(54, 54, 54);
-    --text_color:rgb(255, 255, 255);
-    --theme_chooser_panel_color:rgb(94,94,94);
-    --input_text_color:rgb(255, 255, 255);
-    --search_navbar_submit_btn_bgcolor:rgb(60,60,60);
-    --search_navbar_input_bgcolor:rgb(94, 94, 94);
-    --login_input_bgcolor:rgb(94,94,94);
-    --login_form_container_bgcolor:rgb(33, 33, 33);
-    --vid_title_text_color:rgb(255, 255, 255);
-    --vid_card_bgcolor:rgb(33, 33, 33);
-    --btn_bgcolor:rgb(77,151,238);
-    --btn_text_color:rgb(255,255,255);
-    --normal_btn_bgcolor:rgb(85, 85, 85);
-    --normal_btn_text_color:rgb(255,255,255);
-  }
+	:root {
+		--background_color:rgb(77,151,238);
+		--text_color:rgb(255, 255, 255);
+		--vid_title_text_color:rgb(63, 63, 63);
+		--theme_chooser_panel_color:rgb(124, 124, 124);
+		--input_text_color:rgb(0,0,0);
+		--search_navbar_submit_btn_bgcolor:rgb(179, 255, 0);
+		--search_navbar_input_bgcolor:rgb(255,255,255);
+		--login_input_bgcolor:rgb(232, 232, 232);
+		--login_form_container_bgcolor:rgb(245, 245, 245);
+		--vid_card_bgcolor:rgb(255,255,255);
+		--btn_bgcolor:rgb(77,151,238);
+		--btn_text_color:rgb(255,255,255);
+		--normal_btn_bgcolor:rgb(116, 116, 116);
+		--normal_btn_text_color:rgb(255,255,255);
+	}
+  
+	:root.dark {
+		--background_color:rgb(54, 54, 54);
+		--text_color:rgb(255, 255, 255);
+		--theme_chooser_panel_color:rgb(94,94,94);
+		--input_text_color:rgb(255, 255, 255);
+		--search_navbar_submit_btn_bgcolor:rgb(60,60,60);
+		--search_navbar_input_bgcolor:rgb(94, 94, 94);
+		--login_input_bgcolor:rgb(94,94,94);
+		--login_form_container_bgcolor:rgb(33, 33, 33);
+		--vid_title_text_color:rgb(255, 255, 255);
+		--vid_card_bgcolor:rgb(33, 33, 33);
+		--btn_bgcolor:rgb(77,151,238);
+		--btn_text_color:rgb(255,255,255);
+		--normal_btn_bgcolor:rgb(85, 85, 85);
+		--normal_btn_text_color:rgb(255,255,255);
+	}
 }
 /* Dark mode */
 @media (prefers-color-scheme: dark) {
-  :root {
-    --background_color:rgb(54, 54, 54);
-    --text_color:rgb(255, 255, 255);
-    --theme_chooser_panel_color:rgb(94,94,94);
-    --input_text_color:rgb(255, 255, 255);
-    --search_navbar_submit_btn_bgcolor:rgb(60,60,60);
-    --search_navbar_input_bgcolor:rgb(94, 94, 94);
-    --login_input_bgcolor:rgb(94,94,94);
-    --login_form_container_bgcolor:rgb(33, 33, 33);
-    --vid_title_text_color:rgb(255, 255, 255);
-    --vid_card_bgcolor:rgb(33, 33, 33);
-    --btn_bgcolor:rgb(77,151,238);
-    --btn_text_color:rgb(255,255,255);
-    --normal_btn_bgcolor:rgb(85, 85, 85);
-    --normal_btn_text_color:rgb(255,255,255);
-  }
-  body{
-    background-color: rgb(54,54,54);
-  }
-  :root.light {
-    --background_color:rgb(77,151,238);
-    --text_color:rgb(255, 255, 255);
-    --vid_title_text_color:rgb(63, 63, 63);
-    --theme_chooser_panel_color:rgb(124, 124, 124);
-    --input_text_color:rgb(0,0,0);
-    --search_navbar_submit_btn_bgcolor:rgb(179, 255, 0);
-    --search_navbar_input_bgcolor:rgb(255,255,255);
-    --login_input_bgcolor:rgb(232, 232, 232);
-    --login_form_container_bgcolor:rgb(245, 245, 245);
-    --vid_card_bgcolor:rgb(255,255,255);
-    --btn_bgcolor:var(--background_color);
-    --btn_text_color:rgb(255,255,255);
-    --btn_bgcolor:rgb(77,151,238);
-    --btn_text_color:rgb(255,255,255);
-    --normal_btn_bgcolor:rgb(116, 116, 116);
-    --normal_btn_text_color:rgb(255,255,255);
-  }
+	:root {
+		--background_color:rgb(54, 54, 54);
+		--text_color:rgb(255, 255, 255);
+		--theme_chooser_panel_color:rgb(94,94,94);
+		--input_text_color:rgb(255, 255, 255);
+		--search_navbar_submit_btn_bgcolor:rgb(60,60,60);
+		--search_navbar_input_bgcolor:rgb(94, 94, 94);
+		--login_input_bgcolor:rgb(94,94,94);
+		--login_form_container_bgcolor:rgb(33, 33, 33);
+		--vid_title_text_color:rgb(255, 255, 255);
+		--vid_card_bgcolor:rgb(33, 33, 33);
+		--btn_bgcolor:rgb(77,151,238);
+		--btn_text_color:rgb(255,255,255);
+		--normal_btn_bgcolor:rgb(85, 85, 85);
+		--normal_btn_text_color:rgb(255,255,255);
+	}
+	
+	:root.light {
+		--background_color:rgb(77,151,238);
+		--text_color:rgb(255, 255, 255);
+		--vid_title_text_color:rgb(63, 63, 63);
+		--theme_chooser_panel_color:rgb(124, 124, 124);
+		--input_text_color:rgb(0,0,0);
+		--search_navbar_submit_btn_bgcolor:rgb(179, 255, 0);
+		--search_navbar_input_bgcolor:rgb(255,255,255);
+		--login_input_bgcolor:rgb(232, 232, 232);
+		--login_form_container_bgcolor:rgb(245, 245, 245);
+		--vid_card_bgcolor:rgb(255,255,255);
+		--btn_bgcolor:var(--background_color);
+		--btn_text_color:rgb(255,255,255);
+		--btn_bgcolor:rgb(77,151,238);
+		--btn_text_color:rgb(255,255,255);
+		--normal_btn_bgcolor:rgb(116, 116, 116);
+		--normal_btn_text_color:rgb(255,255,255);
+	}
 }
 
 /* :root,:root.light {
@@ -109,5 +105,5 @@
 } */
 
 body {
-  margin: 0; 
+	background-color: var(--background_color);
 }
