@@ -163,19 +163,29 @@ const Login = () => {
                 document.querySelector('#reg_error_alert').classList.add('hidden');
                 setTimeout(()=>{
                     document.querySelector('#reg_success_alert').classList.add('hidden');
-                },3000);
+                },6000);
             }
             else{
+                document.querySelector('#reg_btn').disabled = true;
                 document.querySelector('#reg_error_alert').classList.remove('hidden');
                 document.querySelector('#reg_success_alert').classList.add('hidden');
                 setTimeout(()=>{
                     document.querySelector('#reg_error_alert').classList.add('hidden');
-                },3000);
+                },6000);
             }
         }
         catch(err){
+            let msg = ['Server error. Try again later!'];
+            set_reg_api_msg(msg);
             document.getElementById("check_username_a").classList.remove('hidden');
             document.getElementById("loader").classList.add('hidden');
+
+            document.querySelector('#reg_error_alert').classList.remove('hidden');
+            document.querySelector('#reg_success_alert').classList.add('hidden');
+            setTimeout(() => {
+                document.querySelector('#reg_error_alert').classList.add('hidden');
+            },6000);
+            document.querySelector('#reg_btn').disabled = true;
         }
     }
 
@@ -279,14 +289,14 @@ const Login = () => {
 
                             <div className='mt-4'> 
                                 <label className="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Password</label>
-                                <input type="password"  placeholder="password" required />
+                                <input type="password" placeholder="password" required />
                             </div>
                             
                             <div className='flex flex-wrap justify-between'>
                                 <button id="login_btn" type="submit" className="submit_btn">Sign in</button>
                                 <Link to={"/app/sign-up"}><button type="submit" className="btn">Sign up</button></Link>
                             </div>
-                            <img id="loader" src='/app/6.gif' className='hidden w-10 mt-5'/>
+                            <img id="loader" src='/app/images/loader.gif' className='hidden w-10 mt-5'/>
                         </form>
                     :
                         <form id="register" className="my-5" action="#" onSubmit={register}>
@@ -353,7 +363,7 @@ const Login = () => {
                                 <button id="reg_btn" type="submit" className="submit_btn" disabled>Sign up</button>
                                 <Link to={"/app/sign-in"}><button type="submit" className="btn">Sign in</button></Link>
                             </div>
-                            <img id="loader" src='/app/6.gif' className='hidden w-10 mt-5'/>
+                            <img id="loader" src='/app/images/loader.gif' className='hidden w-10 mt-5'/>
                         </form>
                     }
                 </div>

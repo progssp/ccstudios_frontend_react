@@ -30,3 +30,5 @@ export let check_username_api_route = `${api_route}/user/check-username-availabi
 export let upload_route = `${api_route}/user/upload`;
 export let get_user_content = `${api_route}/user/get-user-content`;
 export let get_content_signature = `${api_route}/user/content-signature`;
+export let edit_content_route = `${api_route}/user/edit-content`;
+export let delete_content_route = `${api_route}/user/delete-content`;

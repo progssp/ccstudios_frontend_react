@@ -23,7 +23,7 @@ export default function  HomePageComponent() {
 	async function get_videos(){
 		progress = 0;
 		let interval = setInterval(()=>{
-			progress += 10;
+			progress += 5;
 			updateProgressBar("inline-block",(progress));
 		},600);
 

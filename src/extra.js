@@ -62,9 +62,7 @@ export function getCurrentUser() {
     }
 }
 
-export async function connectToSocket(){
-    console.log(process.env.REACT_APP_PUSHER_APP_KEY);
-    
+export async function connectToSocket(){    
     // return null;
     if (channel !== null) {
         console.log("cannel is not nul");        

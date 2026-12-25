@@ -1,5 +1,5 @@
 .form_container{
-    @apply p-5 w-full mx-5 sm:mx-[20%] md:w-auto my-auto rounded-lg shadow-lg;
+    @apply p-5 w-full mx-4 sm:mx-[20%] md:w-auto lg:w-full lg:mx-[35%] my-auto rounded-lg shadow-lg;
     background-color: var(--login_form_container_bgcolor);
 }
 .form_container .modal_title {

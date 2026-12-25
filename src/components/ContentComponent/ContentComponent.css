@@ -122,7 +122,6 @@
     display: inline-block;
     font-size: 16px;
     margin-right: 10px;
-    color: var(--input_text_color);
 }
 .search_form_container select {
     display: inline-block;

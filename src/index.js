@@ -16,6 +16,7 @@ import { SocketProvider } from './contexts/SocketContext';
 import { NotificationProvider } from './contexts/NotificationContext';
 import { frontend_podcasts_route, frontend_search_route, frontend_sign_in_route, frontend_sign_up_route, frontend_user_content_route, frontend_user_dashboard_route, frontend_verticals_route, frontend_watch_route, main_route } from './URLS';
 import ContentComponent from './components/ContentComponent/ContentComponent';
+import { Protected } from './middlewares/Protected';
 
 const root = ReactDOM.createRoot(document.getElementById('root'));
 root.render(
@@ -68,7 +69,9 @@ root.render(
             <Route path = {frontend_user_dashboard_route} element={
                 <SocketProvider>
                     <NotificationProvider>
-                        <DashboardComponent />
+                        <Protected>
+                            <DashboardComponent />
+                        </Protected>
                     </NotificationProvider>
                 </SocketProvider>
             }/>
@@ -76,7 +79,9 @@ root.render(
             <Route path = {frontend_user_content_route} element={
                 <SocketProvider>
                     <NotificationProvider>
-                        <ContentComponent />
+                        <Protected>
+                            <ContentComponent />
+                        </Protected>
                     </NotificationProvider>
                 </SocketProvider>
             }/>            

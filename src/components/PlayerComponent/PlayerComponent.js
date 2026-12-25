@@ -13,7 +13,14 @@ export default function PlayerComponent() {
 	let {id} = useParams();
 	const[video_details,set_video_details] = useState({});
 	const[page_meta_data,set_page_meta_data] = useState({});
+	const[player_message,set_player_messgae] = useState();
+
+	const[levels,set_levels] = useState([]);
+	const[selected_level,set_selected_level] = useState(-1);
+	const[auto_current_height,set_auto_current_height] = useState(null);
+	const[is_hls_supported,set_is_hls_supported] = useState(true);
 	const videoRef = useRef(null);
+	const hlsRef = useRef(null);
 	let {state} = useLocation();
 	
 	let hls = null;
@@ -39,6 +46,10 @@ export default function PlayerComponent() {
 	
 	useEffect(() => {
 
+		set_levels([]);
+		set_selected_level(-1);
+		set_auto_current_height(null);
+
 		
 		if((state === undefined)||(state === null)){
 			
@@ -54,7 +65,8 @@ export default function PlayerComponent() {
 		
 		// eslint-disable-next-line
 		
-		vidElement           = (document.getElementById('video_cont'));
+		// vidElement           = (document.getElementById('video_cont'));
+		vidElement = videoRef.current;
 		loader_overlay       = (document.getElementById('loader_overlay'));
 		seekbar              = (document.getElementById('seekbar'));
 		stream_slider        = (document.getElementById("stream_slider"));
@@ -110,7 +122,10 @@ export default function PlayerComponent() {
 		load_video_details();
 
 		return() => {
-			hls.destroy();
+			if(hls){
+				hls.destroy();
+				hlsRef.current = null;
+			}
 		};
 		
 	},[id]);
@@ -120,34 +135,53 @@ export default function PlayerComponent() {
 		let interval = setInterval(updateProgressBar("inline-block",(progress+10)),500);
 
 		try{
+			updateElement("loader","block");
+			set_player_messgae();
 			let response = await fetch(`${load_video_details_route}`,{
 				method:'POST',
 				headers: {'Content-Type': 'application/x-www-form-urlencoded'},
 				body: "video_name_identifier="+id
 			});
-			let result = await response.json();
+			let result = await response.json();			
+			
 			if((result.status) && (result.data !== null)){
 				set_video_details(result.data);
-				set_page_meta_data(JSON.parse(result.data.video_meta_details));
+				set_page_meta_data((result.data.video_meta_details));
 				if(Hls.isSupported()) {
+					set_is_hls_supported(true);
 					hls = new Hls({
 						maxBufferLength: 30,
 						enableWorker: true,
 						lawLatencyMode: false
 					});
+					hlsRef.current = hls;
 					// hls.loadSource('https://weymvgdvhebsmjeqtpmb.supabase.co/storage/v1/object/public/ccstudios_stream_bucket/'+result.data.video_stream_path);
 					hls.loadSource(result.data.video_stream_path);
 					hls.attachMedia(vidElement);
 					
 					
 					hls.on(Hls.Events.MANIFEST_PARSED,function(event, data) {
-						// video.play();
 						console.log('parsed');
 						vidElement.addEventListener('progress',get_progress);
 						vidElement.addEventListener('seeked',get_progress);
 
-						const levels = hls.levels;
+						const levels = data.levels.map((level,index)=>({
+							index,
+							height: level.height,
+							bitrate: level.bitrate,
+							label: level.height?`${level.height}p (${(level.bitrate/1000000).toFixed(1)} Mbps)`:`Level ${index}`
+						}));
+
+						set_levels(levels);
 						
+						
+					});
+
+					hls.on(Hls.Events.LEVEL_SWITCHED,function(event, data) {
+						const active_level = hls.levels[data.level];
+						if(active_level?.height){
+							set_auto_current_height(active_level.height);
+						}					
 					});
 				}
 				else if (vidElement.canPlayType('application/vnd.apple.mpegurl')) {
@@ -156,10 +190,13 @@ export default function PlayerComponent() {
 						vidElement.play();
 					});
 				}
-				// document.title = result.data.video_name;
 			}
 		}
-		catch(e){}
+		catch(e){
+			updateElement("loader","hidden");	
+			set_player_messgae("Playback failed. Try again later!");		
+			console.error(e);			
+		}
 		
 		clearInterval(interval);
 		updateProgressBar("hidden",0);
@@ -378,6 +415,15 @@ export default function PlayerComponent() {
 		}          
 	};
 
+	function handle_res_change(evt){
+		const level_index = Number(evt.target.value);
+		set_selected_level(level_index);
+
+		if(hlsRef.current){
+			hlsRef.current.currentLevel = level_index;
+		}
+	}
+
 
       
   
@@ -394,12 +440,13 @@ export default function PlayerComponent() {
 					<div className='grid grid-cols-1 gap-1 place-items-start w-full'>
 
 						<div id="main" className="main_container">
-							<div id="loader_overlay" className="flex flex-wrap justify-center px-1 z-20 absolute top-0 w-[100%] h-[100%] bg-black/[.6]">
-								<img id="loader" alt="" src="/app/6.gif" className='self-center w-[50px] h-[50px]' />							
+							<div id="loader_overlay" className="flex flex-col flex-wrap items-center content-center justify-center px-1 z-20 absolute top-0 w-[100%] h-[100%] bg-black/[.6]">
+								<img id="loader" alt="" src="/app/images/loader.gif" className='self-center w-[50px] h-[50px]' />							
+								<div className={`${player_message?'block':'hidden'} bg-white p-2 text-xl text-red-600`}><span>{player_message}</span></div>
 							</div>
 
 							
-							<video className='w-full h-full' id='video_cont' poster={(video_details.thumbnail === null)?test_thumbnail_route:video_details.thumbnail}>
+							<video ref={videoRef} className='w-full h-full' id='video_cont' poster={(video_details.thumbnail === null)?test_thumbnail_route:video_details.thumbnail}>
 							</video>
 
 							{/* div for hiding right click on player */}
@@ -433,6 +480,17 @@ export default function PlayerComponent() {
 									<button id="full_screen_btn" className='btn'><FaExpand /></button>
 									<button onClick={exit_full_screen} id="exit_full_screen_btn" className='btn hidden'><FaCompress /></button>
 								</div>
+								{is_hls_supported && levels.length > 0 && (
+									<div className="vid_controls" style={{"float":"right"}}>
+										<select id="res_select" value={selected_level} onChange={handle_res_change}>
+											<option value={-1}>{auto_current_height?`Auto (${auto_current_height}p)`:`Auto`}</option>
+											{levels.map((level)=>(
+												<option key={level.index} value={level.index}>{level.label}</option>
+											))}
+										</select>
+									</div>
+								)}
+								
 								
 								
 							</div> 
