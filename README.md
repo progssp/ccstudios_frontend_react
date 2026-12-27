@@ -1,18 +1,11 @@
 # Code Cabinet Studios (Adaptive HLS Video Streaming Platform) — Frontend Client
 
-[![React](https://shields.io)](https://react.dev)
-[![HLS.js](https://shields.io)](https://github.com)
-[![Pusher](https://shields.io)](https://pusher.com)
-[![Cloudinary](https://shields.io)](https://cloudinary.com)
-[![Deployed on Vercel](https://shields.io)](https://vercel.com)
-[![License: MIT](https://shields.io)](LICENSE)
+**Core stack:** `React`, `Create React App`, `HLS.js`, `Pusher websocket`, `Cloudinary signed upload`, `Axios`, `Vercel`
 
 A production-ready React web application for an **adaptive bitrate video streaming and creator management platform**. Engineered around an asynchronous, event-driven media pipeline, it authorizes **cryptographically signed direct uploads** via Laravel, streams video payloads directly to **Cloudinary**, receives **real-time upload & HLS transcoding status notifications via Pusher WebSockets**, and delivers quality-selectable video playback.
 
 
-> **Live Demo:**<br/>[![](https://img.shields.io/badge/Demo%20link-2563eb)](https://ccstudios-frontend-react.vercel.app/app)  
-
-> **Backend API Repository:**<br/>[![Backend Repository Link](https://img.shields.io)](https://github.com/progssp/ccstudios_backend)
+> **[Live Demo](https://ccstudios-frontend-react.vercel.app/app)** &nbsp;|&nbsp; **[Backend API Repository](https://github.com/progssp/ccstudios_backend)**    
 
 ---
 
@@ -38,9 +31,9 @@ A production-ready React web application for an **adaptive bitrate video streami
 
 Want to test the signed upload pipeline, real-time webhook notifications, content dashboard, and adaptive quality switcher without creating a new account? Use the pre-configured demo credentials on the live deployment:
 
-| Role | Email | Password |
+| Role | Username | Password |
 | :--- | :--- | :--- |
-| **Demo Creator** | `demo@example.com` | `Demo@1234` |
+| **Demo Creator** | `rebeca` | `sample` |
 
 *(Note: The Laravel backend is hosted on Render's free tier; please allow ~30 seconds for the initial cold-start request if the server has been idle.)*
 
@@ -50,9 +43,17 @@ Want to test the signed upload pipeline, real-time webhook notifications, conten
 
 > *Add screenshots or a short screen recording inside a `docs/` folder in your repository and update the paths below.*
 
-| Adaptive Quality Selector (`1080p` / `720p` / `480p`) | Creator Dashboard & Live Transcoding Notifications |
+| Adaptive Quality Selector (`1080p` / `720p` / `480p`) | Creator Dashboard |
 | :---: | :---: |
-| ![Video Player Preview](docs/player_image.png) | ![Creator Dashboard Preview](docs/user_dashboard.png) |
+| ![Video Player Preview](docs/quality_selector.png) | ![Creator Dashboard Preview](docs/user_dashboard.png) |
+| User sign in | User sign up |
+| ![Video Player Preview](docs/sign_in.png) | ![Creator Dashboard Preview](docs/sign_up.png) |
+| Upload modal | App settings modal |
+| ![Video Player Preview](docs/upload_modal.png) | ![Creator Dashboard Preview](docs/app_settings_modal.png) |
+| User Dashboard Content Table | Content Edit Modal |
+| ![Video Player Preview](docs/content_table.png) | ![Creator Dashboard Preview](docs/content_table_edit.png) |
+| Content Delete Modal |
+| ![Video Player Preview](docs/content_table_delete.png) |
 
 ---
 
@@ -106,7 +107,7 @@ Want to test the signed upload pipeline, real-time webhook notifications, conten
 
 ### 1. Cryptographically Signed Direct Uploads (vs. Backend File Proxying)
 * **Problem:** Routing 100MB+ video files through a lightweight Render server causes RAM spikes, blocks PHP worker threads, and hits HTTP gateway timeouts—while unsigned client uploads expose storage quotas to abuse.
-* **Decision:** Implemented a two-step handshake where React requests a time-bound cryptographic signature from Laravel (`POST /api/videos/signature`) before streaming the file directly from the browser to Cloudinary.
+* **Decision:** Implemented a two-step handshake where React requests a time-bound cryptographic signature from Laravel (`POST /system/api/v1/user/content-signature`) before streaming the file directly from the browser to Cloudinary.
 * **Impact & Trade-off:** Eliminated backend bandwidth/memory bottlenecks and secured cloud storage, at the cost of managing an extra pre-upload handshake request.
 
 ### 2. Webhook + Pusher Event Pipeline (vs. Client-Side HTTP Polling)
