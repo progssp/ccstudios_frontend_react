@@ -41,8 +41,6 @@ Want to test the signed upload pipeline, real-time webhook notifications, conten
 
 ## Screenshots / Preview
 
-> *Add screenshots or a short screen recording inside a `docs/` folder in your repository and update the paths below.*
-
 | Adaptive Quality Selector (`1080p` / `720p` / `480p`) | Creator Dashboard |
 | :---: | :---: |
 | ![Video Player Preview](docs/quality_selector.png) | ![Creator Dashboard Preview](docs/user_dashboard.png) |
